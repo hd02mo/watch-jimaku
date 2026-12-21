@@ -6,10 +6,10 @@
 <title>オモウォ字幕（非公式）</title>
 <style>
 .viz-root { color-scheme: light; --surface-1: #ffffff; --page: #f9f9f9; --text-primary: #191919; --text-secondary: #666666;
-  --border: rgba(11,11,11,0.10); --ink-line: #666666; --wash: rgba(102,102,102,0.12); --hl: rgba(37,125,224,0.10); }
+  --border: rgba(11,11,11,0.10); --ink-line: #666666; --hl: rgba(37,125,224,0.10); --accent: #257de0; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark;
   --surface-1: #191919; --page: #0b0b0b; --text-primary: #efefef; --text-secondary: #9c9c9c;
-  --border: rgba(255,255,255,0.10); --ink-line: #9c9c9c; --wash: rgba(156,156,156,0.14); --hl: rgba(51,140,237,0.16); } }
+  --border: rgba(255,255,255,0.10); --ink-line: #9c9c9c; --hl: rgba(51,140,237,0.16); --accent: #338ced; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text-primary);
   font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; }
@@ -17,25 +17,91 @@ main { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
 h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
 .note { color: var(--text-secondary); font-size: 12px; margin: 0 0 20px; }
 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-li a { display: grid; grid-template-columns: 1fr 240px; gap: 6px 16px; align-items: center; text-decoration: none; color: inherit;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-li a:hover { background: color-mix(in srgb, var(--hl) 60%, var(--surface-1)); }
-li a:focus-visible { outline: 2px solid var(--ink-line); outline-offset: 2px; }
+li { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.row { display: flex; align-items: center; }
+.row a { flex: 1; min-width: 0; display: grid; gap: 2px; text-decoration: none; color: inherit; padding: 12px 14px; }
+.row a:hover { background: var(--hl); }
+.row a:focus-visible, .ib:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .t { font-size: 15px; font-weight: 600; }
 .m { color: var(--text-secondary); font-size: 12px; }
-.spark { grid-row: 1 / span 2; grid-column: 2; width: 100%; height: 40px; }
-.spark polygon { fill: var(--wash); stroke: var(--ink-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-@media (max-width: 640px) { li a { grid-template-columns: 1fr; } .spark { grid-row: auto; grid-column: 1; } }
+.ib { flex: none; width: 28px; height: 28px; margin: 0 12px; border-radius: 50%; border: 1.5px solid var(--ink-line);
+  background: none; color: var(--text-secondary); font: italic 600 15px/1 Georgia, "Times New Roman", serif; cursor: pointer;
+  display: grid; place-items: center; padding: 0; }
+.ib:hover { background: var(--hl); color: var(--text-primary); }
+.ib[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.info { border-top: 1px solid var(--border); padding: 10px 14px 14px; font-size: 13px; }
+.info[hidden] { display: none; }
+.info dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
+.info dt { color: var(--text-secondary); }
+.info dd { margin: 0; overflow-wrap: anywhere; }
+.info a { color: var(--accent); }
+.desc-h { color: var(--text-secondary); margin: 10px 0 2px; }
+.desc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--page); border-radius: 8px; padding: 8px 10px;
+  max-height: 22em; overflow: auto; }
 </style>
 </head>
 <body class="viz-root">
 <main>
   <h1>オモウォ字幕（非公式）</h1>
-  <p class="note">非公式のファンサイトです。音声・映像は YouTube の埋め込みで再生しています。 右のグラフは回ごとの盛り上がり（笑い声の検出）です。</p>
+  <p class="note">非公式のファンサイトです。音声・映像は YouTube の埋め込みで再生しています。 右の ⓘ で回ごとの詳細（出典ニュース・出演者など）を見られます。</p>
   <ol>
-    <li><a href="181.html"><span class="t">【181】ただの死神代行だ　―ニュース！オモコロウォッチ！</span><span class="m">2026年8月9日 公開 · 長さ 26分36秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span><svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,39 0.0,39.0 2.0,32.0 4.0,9.9 6.0,38.9 8.1,23.5 10.1,37.6 12.1,38.7 14.1,34.3 16.1,26.6 18.1,38.8 20.1,20.2 22.1,38.9 24.2,38.9 26.2,28.4 28.2,28.4 30.2,35.6 32.2,33.8 34.2,34.0 36.2,38.8 38.2,38.9 40.3,38.4 42.3,38.9 44.3,26.9 46.3,19.3 48.3,25.0 50.3,15.2 52.3,37.7 54.3,36.5 56.4,38.9 58.4,38.8 60.4,38.3 62.4,28.7 64.4,38.4 66.4,12.3 68.4,38.9 70.4,38.4 72.5,38.7 74.5,38.3 76.5,38.5 78.5,38.6 80.5,38.9 82.5,38.8 84.5,33.8 86.5,38.8 88.6,29.6 90.6,38.6 92.6,38.9 94.6,25.3 96.6,23.6 98.6,39.0 100.6,38.8 102.6,35.0 104.7,17.8 106.7,38.5 108.7,30.6 110.7,23.4 112.7,38.8 114.7,38.9 116.7,37.2 118.7,37.9 120.8,39.0 122.8,19.0 124.8,39.0 126.8,38.9 128.8,34.7 130.8,37.1 132.8,39.0 134.8,39.0 136.9,6.8 138.9,6.8 140.9,38.2 142.9,39.0 144.9,38.3 146.9,38.9 148.9,38.6 150.9,26.8 153.0,36.4 155.0,38.9 157.0,38.9 159.0,38.8 161.0,33.2 163.0,37.8 165.0,38.1 167.0,27.8 169.1,21.8 171.1,15.9 173.1,30.7 175.1,38.9 177.1,38.9 179.1,38.9 181.1,26.0 183.1,38.9 185.2,38.3 187.2,38.9 189.2,38.9 191.2,39.0 193.2,39.0 195.2,31.6 197.2,37.2 199.2,38.4 201.3,24.3 203.3,34.0 205.3,17.2 207.3,38.7 209.3,37.6 211.3,38.9 213.3,19.5 215.3,21.8 217.4,24.3 219.4,30.7 221.4,19.5 223.4,38.8 225.4,38.8 227.4,38.7 229.4,38.6 231.4,38.8 233.5,38.9 235.5,38.9 237.5,38.7 239.5,35.1 241.5,39.0 243.5,27.1 245.5,38.4 247.5,38.9 249.6,17.4 251.6,22.4 253.6,30.6 255.6,38.9 257.6,29.9 259.6,38.6 261.6,35.8 263.6,18.5 265.7,38.9 267.7,21.2 269.7,34.4 271.7,38.9 273.7,38.7 275.7,22.1 277.7,38.8 279.7,38.8 281.8,10.8 283.8,39.0 285.8,25.5 287.8,13.8 289.8,29.2 291.8,27.9 293.8,37.3 295.8,22.5 297.9,17.2 299.9,30.9 301.9,39.0 303.9,38.5 305.9,38.9 307.9,30.5 309.9,38.8 311.9,34.0 314.0,24.5 316.0,24.3 318.0,28.2 320.0,39.0 320,39"/></svg></a></li>
-    <li><a href="1.html"><span class="t">【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！</span><span class="m">2023年1月22日 公開 · 長さ 12分41秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span><svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,39 0.0,36.7 2.0,39.0 4.0,4.2 6.0,4.2 8.1,28.6 10.1,38.7 12.1,31.8 14.1,38.7 16.1,37.8 18.1,34.9 20.1,14.9 22.1,13.2 24.2,38.8 26.2,38.5 28.2,38.3 30.2,38.4 32.2,16.7 34.2,21.5 36.2,33.5 38.2,8.4 40.3,36.8 42.3,38.9 44.3,38.2 46.3,38.5 48.3,38.8 50.3,38.9 52.3,39.0 54.3,38.9 56.4,38.8 58.4,20.5 60.4,38.6 62.4,14.0 64.4,16.3 66.4,35.9 68.4,14.2 70.4,19.7 72.5,11.6 74.5,8.1 76.5,18.6 78.5,31.7 80.5,27.1 82.5,10.8 84.5,15.2 86.5,14.6 88.6,14.5 90.6,7.8 92.6,33.5 94.6,28.6 96.6,21.0 98.6,23.5 100.6,37.9 102.6,37.5 104.7,36.3 106.7,21.5 108.7,13.4 110.7,20.9 112.7,33.0 114.7,10.2 116.7,5.2 118.7,4.4 120.8,16.8 122.8,12.5 124.8,13.1 126.8,14.7 128.8,8.5 130.8,38.4 132.8,36.5 134.8,36.4 136.9,37.7 138.9,37.7 140.9,38.5 142.9,13.4 144.9,33.6 146.9,3.3 148.9,8.6 150.9,21.4 153.0,13.4 155.0,5.5 157.0,7.9 159.0,24.6 161.0,30.5 163.0,38.8 165.0,38.7 167.0,20.9 169.1,7.9 171.1,21.3 173.1,38.8 175.1,38.9 177.1,10.3 179.1,7.1 181.1,16.1 183.1,9.9 185.2,14.2 187.2,8.6 189.2,37.4 191.2,37.4 193.2,38.7 195.2,38.9 197.2,38.8 199.2,35.8 201.3,6.4 203.3,8.4 205.3,19.4 207.3,37.4 209.3,38.8 211.3,38.9 213.3,11.4 215.3,17.9 217.4,37.8 219.4,37.5 221.4,39.0 223.4,38.9 225.4,11.6 227.4,22.4 229.4,23.0 231.4,12.7 233.5,13.2 235.5,7.6 237.5,15.8 239.5,35.8 241.5,34.0 243.5,15.2 245.5,12.9 247.5,15.7 249.6,38.5 251.6,38.9 253.6,35.8 255.6,37.1 257.6,23.8 259.6,21.4 261.6,13.5 263.6,10.0 265.7,14.1 267.7,5.3 269.7,20.7 271.7,6.0 273.7,8.0 275.7,14.1 277.7,14.1 279.7,37.6 281.8,37.1 283.8,10.3 285.8,38.7 287.8,5.3 289.8,24.6 291.8,17.8 293.8,38.5 295.8,31.4 297.9,36.4 299.9,38.8 301.9,20.4 303.9,35.8 305.9,14.5 307.9,23.5 309.9,37.1 311.9,11.1 314.0,38.6 316.0,38.7 318.0,38.8 320.0,38.1 320,39"/></svg></a></li>
+    <li><div class="row"><a href="181.html"><span class="t">【181】ただの死神代行だ　―ニュース！オモコロウォッチ！</span><span class="m">2026年8月9日 公開 · 長さ 26分36秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span></a><button class="ib" type="button" aria-expanded="false" aria-controls="info-0" aria-label="詳細：【181】ただの死神代行だ　―ニュース！オモコロウォッチ！" title="詳細">i</button></div><div class="info" id="info-0" hidden><dl><dt>公開日</dt><dd>2026年8月9日</dd><dt>長さ</dt><dd>26分36秒</dd><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>文字起こし</dt><dd>723 件の発話</dd><dt>笑い</dt><dd>93 回（自動検出）</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch181.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=Ricaxix-kNo" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
+病院の屋上で「死神」の衣装を着て患者をじっと見つめていた男が逮捕された。
+<a href="https://www.mirror.co.uk/news/uk-news/hospital-grim-reaper-man-arrested-37511832" target="_blank" rel="noopener">https://www.mirror.co.uk/news/uk-news/hospital-grim-reaper-man-arrested-37511832</a>
+
+▼出てる人
+永田→<a href="https://x.com/nagatabros" target="_blank" rel="noopener">https://x.com/nagatabros</a>
+原宿→<a href="https://x.com/haraajukku" target="_blank" rel="noopener">https://x.com/haraajukku</a>
+ダ･ヴィンチ･恐山→<a href="https://x.com/d_v_osorezan" target="_blank" rel="noopener">https://x.com/d_v_osorezan</a>
+
+▼記事ページはこちらから！
+<a href="https://omocoro.jp/radio/585495/" target="_blank" rel="noopener">https://omocoro.jp/radio/585495/</a>
+メールはこちらからお送りください！！
+
+▼youtube以前の過去ログはこちらにあります
+<a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a></div></div></li>
+    <li><div class="row"><a href="2.html"><span class="t">【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！</span><span class="m">2023年1月29日 公開 · 長さ 12分24秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span></a><button class="ib" type="button" aria-expanded="false" aria-controls="info-1" aria-label="詳細：【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！" title="詳細">i</button></div><div class="info" id="info-1" hidden><dl><dt>公開日</dt><dd>2023年1月29日</dd><dt>長さ</dt><dd>12分24秒</dd><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>文字起こし</dt><dd>326 件の発話</dd><dt>笑い</dt><dd>61 回（自動検出）</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch002.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=CIszOGPHL5w" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
+【海外発！Breaking News】22.8センチのフライドポテトを発見した9歳少年　世界記録更新なるか？（英）
+<a href="https://news.livedoor.com/lite/article_detail/23594627/" target="_blank" rel="noopener">https://news.livedoor.com/lite/article_detail/23594627/</a>
+
+▼出てる人
+永田→<a href="https://twitter.com/nagatabros" target="_blank" rel="noopener">https://twitter.com/nagatabros</a>
+原宿→<a href="https://twitter.com/haraajukku" target="_blank" rel="noopener">https://twitter.com/haraajukku</a>
+ダ･ヴィンチ･恐山→<a href="https://twitter.com/d_v_osorezan" target="_blank" rel="noopener">https://twitter.com/d_v_osorezan</a>
+
+▼記事ページはこちらから！
+<a href="https://omocoro.jp/radio/381221/" target="_blank" rel="noopener">https://omocoro.jp/radio/381221/</a>
+メールはこちらからお送りください！！
+
+▼stand.fmチャンネルはこちらから！
+<a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a>
+フォローすると更新通知がスマホに届きます。
+youtube以前の過去ログもあります！！</div></div></li>
+    <li><div class="row"><a href="1.html"><span class="t">【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！</span><span class="m">2023年1月22日 公開 · 長さ 12分41秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span></a><button class="ib" type="button" aria-expanded="false" aria-controls="info-2" aria-label="詳細：【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！" title="詳細">i</button></div><div class="info" id="info-2" hidden><dl><dt>公開日</dt><dd>2023年1月22日</dd><dt>長さ</dt><dd>12分41秒</dd><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>文字起こし</dt><dd>405 件の発話</dd><dt>笑い</dt><dd>89 回（自動検出）</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch001.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=m6vik2D2WK0" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
+排便の音を聞いて“下痢”かを判定するAI　精度98％で特定　YouTubeなどからトイレの音350件を学習
+<a href="https://www.itmedia.co.jp/news/spv/2212/22/news067_0.html" target="_blank" rel="noopener">https://www.itmedia.co.jp/news/spv/2212/22/news067_0.html</a>
+
+▼出てる人
+永田→<a href="https://twitter.com/nagatabros" target="_blank" rel="noopener">https://twitter.com/nagatabros</a>
+原宿→<a href="https://twitter.com/haraajukku" target="_blank" rel="noopener">https://twitter.com/haraajukku</a>
+ダ･ヴィンチ･恐山→<a href="https://twitter.com/d_v_osorezan" target="_blank" rel="noopener">https://twitter.com/d_v_osorezan</a>
+
+▼記事ページはこちらから！
+<a href="https://omocoro.jp/radio/379785/" target="_blank" rel="noopener">https://omocoro.jp/radio/379785/</a>
+メールはこちらからお送りください！！
+
+▼stand.fmチャンネルはこちらから！
+<a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a>
+フォローすると更新通知がスマホに届きます。
+youtube以前の過去ログもあります！！</div></div></li>
   </ol>
 </main>
+<script>
+document.querySelectorAll('.ib').forEach(b => b.addEventListener('click', () => {
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open));
+  document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+}));
+</script>
 </body>
 </html>
