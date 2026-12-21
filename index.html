@@ -16,26 +16,36 @@ body { margin: 0; background: var(--page); color: var(--text-primary);
 main { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
 h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
 .note { color: var(--text-secondary); font-size: 12px; margin: 0 0 20px; }
-ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-li { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.row { display: flex; align-items: center; }
-.row a { flex: 1; min-width: 0; display: grid; gap: 2px; text-decoration: none; color: inherit; padding: 12px 14px; }
-.row a:hover { background: var(--hl); }
-.row a:focus-visible, .ib:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.t { font-size: 15px; font-weight: 600; }
-.m { color: var(--text-secondary); font-size: 12px; }
-.ib { flex: none; width: 28px; height: 28px; margin: 0 12px; border-radius: 50%; border: 1.5px solid var(--ink-line);
-  background: none; color: var(--text-secondary); font: italic 600 15px/1 Georgia, "Times New Roman", serif; cursor: pointer;
+table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
+tbody tr:last-child td, tbody tr.ep:nth-last-child(2) td { border-bottom: 0; }
+th { font-size: 12px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+col.c-date { width: 9.5em; } col.c-len { width: 7.5em; } col.c-i { width: 52px; }
+td.t { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+td.t a { color: inherit; text-decoration: none; }
+td.t a:hover { text-decoration: underline; }
+td.d, td.l { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+tr.ep:hover td { background: var(--hl); }
+tr.ep.open td { border-bottom-color: transparent; }
+td.i { padding: 4px 12px; }
+a:focus-visible, .ib:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ib { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink-line);
+  background: none; color: var(--text-secondary); font: 700 15px/1 system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; cursor: pointer;
   display: grid; place-items: center; padding: 0; }
 .ib:hover { background: var(--hl); color: var(--text-primary); }
 .ib[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.info { border-top: 1px solid var(--border); padding: 10px 14px 14px; font-size: 13px; }
-.info[hidden] { display: none; }
+tr.info[hidden] { display: none; }
+tr.info td { padding: 4px 14px 14px; font-size: 13px; background: var(--surface-1); }
+@media (max-width: 640px) { td.t { white-space: normal; } col.c-date { width: 7.5em; } col.c-len { width: 6em; }
+  th, td { padding: 8px 6px; } }
 .info dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; }
 .info dt { color: var(--text-secondary); }
 .info dd { margin: 0; overflow-wrap: anywhere; }
 .info a { color: var(--accent); }
 .desc-h { color: var(--text-secondary); margin: 10px 0 2px; }
+.info td > .desc-h:first-child { margin-top: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .desc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--page); border-radius: 8px; padding: 8px 10px;
   max-height: 22em; overflow: auto; }
 </style>
@@ -43,9 +53,13 @@ li { background: var(--surface-1); border: 1px solid var(--border); border-radiu
 <body class="viz-root">
 <main>
   <h1>オモウォ字幕（非公式）</h1>
-  <p class="note">非公式のファンサイトです。音声・映像は YouTube の埋め込みで再生しています。 右の ⓘ で回ごとの詳細（出典ニュース・出演者など）を見られます。</p>
-  <ol>
-    <li><div class="row"><a href="181.html"><span class="t">【181】ただの死神代行だ　―ニュース！オモコロウォッチ！</span><span class="m">2026年8月9日 公開 · 長さ 26分36秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span></a><button class="ib" type="button" aria-expanded="false" aria-controls="info-0" aria-label="詳細：【181】ただの死神代行だ　―ニュース！オモコロウォッチ！" title="詳細">i</button></div><div class="info" id="info-0" hidden><dl><dt>公開日</dt><dd>2026年8月9日</dd><dt>長さ</dt><dd>26分36秒</dd><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>文字起こし</dt><dd>723 件の発話</dd><dt>笑い</dt><dd>93 回（自動検出）</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch181.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=Ricaxix-kNo" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
+  <p class="note">非公式のファンサイトです。</p>
+  <table>
+    <colgroup><col><col class="c-date"><col class="c-len"><col class="c-i"></colgroup>
+    <thead><tr><th scope="col">タイトル</th><th scope="col">公開日</th><th scope="col">長さ</th><th scope="col"><span class="visually-hidden">詳細</span></th></tr></thead>
+    <tbody>
+      <tr class="ep"><td class="t"><a href="181.html" title="【181】ただの死神代行だ　―ニュース！オモコロウォッチ！">【181】ただの死神代行だ　―ニュース！オモコロウォッチ！</a></td><td class="d">2026年8月9日</td><td class="l">26分36秒</td><td class="i"><button class="ib" type="button" aria-expanded="false" aria-controls="info-0" aria-label="詳細：【181】ただの死神代行だ　―ニュース！オモコロウォッチ！" title="詳細">i</button></td></tr>
+      <tr class="info" id="info-0" hidden><td colspan="4"><dl><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch181.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=Ricaxix-kNo" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
 病院の屋上で「死神」の衣装を着て患者をじっと見つめていた男が逮捕された。
 <a href="https://www.mirror.co.uk/news/uk-news/hospital-grim-reaper-man-arrested-37511832" target="_blank" rel="noopener">https://www.mirror.co.uk/news/uk-news/hospital-grim-reaper-man-arrested-37511832</a>
 
@@ -59,8 +73,9 @@ li { background: var(--surface-1); border: 1px solid var(--border); border-radiu
 メールはこちらからお送りください！！
 
 ▼youtube以前の過去ログはこちらにあります
-<a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a></div></div></li>
-    <li><div class="row"><a href="2.html"><span class="t">【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！</span><span class="m">2023年1月29日 公開 · 長さ 12分24秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span></a><button class="ib" type="button" aria-expanded="false" aria-controls="info-1" aria-label="詳細：【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！" title="詳細">i</button></div><div class="info" id="info-1" hidden><dl><dt>公開日</dt><dd>2023年1月29日</dd><dt>長さ</dt><dd>12分24秒</dd><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>文字起こし</dt><dd>326 件の発話</dd><dt>笑い</dt><dd>61 回（自動検出）</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch002.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=CIszOGPHL5w" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
+<a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a></div></td></tr>
+      <tr class="ep"><td class="t"><a href="2.html" title="【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！">【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！</a></td><td class="d">2023年1月29日</td><td class="l">12分24秒</td><td class="i"><button class="ib" type="button" aria-expanded="false" aria-controls="info-1" aria-label="詳細：【002】あなたのジェフを探しましょう　―ニュース！オモコロウォッチ！" title="詳細">i</button></td></tr>
+      <tr class="info" id="info-1" hidden><td colspan="4"><dl><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch002.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=CIszOGPHL5w" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
 【海外発！Breaking News】22.8センチのフライドポテトを発見した9歳少年　世界記録更新なるか？（英）
 <a href="https://news.livedoor.com/lite/article_detail/23594627/" target="_blank" rel="noopener">https://news.livedoor.com/lite/article_detail/23594627/</a>
 
@@ -76,8 +91,9 @@ li { background: var(--surface-1); border: 1px solid var(--border); border-radiu
 ▼stand.fmチャンネルはこちらから！
 <a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a>
 フォローすると更新通知がスマホに届きます。
-youtube以前の過去ログもあります！！</div></div></li>
-    <li><div class="row"><a href="1.html"><span class="t">【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！</span><span class="m">2023年1月22日 公開 · 長さ 12分41秒 · 出演：永田、原宿、ダ･ヴィンチ･恐山</span></a><button class="ib" type="button" aria-expanded="false" aria-controls="info-2" aria-label="詳細：【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！" title="詳細">i</button></div><div class="info" id="info-2" hidden><dl><dt>公開日</dt><dd>2023年1月22日</dd><dt>長さ</dt><dd>12分41秒</dd><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>文字起こし</dt><dd>405 件の発話</dd><dt>笑い</dt><dd>89 回（自動検出）</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch001.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=m6vik2D2WK0" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
+youtube以前の過去ログもあります！！</div></td></tr>
+      <tr class="ep"><td class="t"><a href="1.html" title="【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！">【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！</a></td><td class="d">2023年1月22日</td><td class="l">12分41秒</td><td class="i"><button class="ib" type="button" aria-expanded="false" aria-controls="info-2" aria-label="詳細：【001】無理解ダメゼッタイ！　―ニュース！オモコロウォッチ！" title="詳細">i</button></td></tr>
+      <tr class="info" id="info-2" hidden><td colspan="4"><dl><dt>出演</dt><dd>永田、原宿、ダ･ヴィンチ･恐山</dd><dt>リンク</dt><dd><a href="https://omocoro.heteml.net/radio/watch/watch001.mp3" target="_blank" rel="noopener">公式の音声 (mp3)</a> · <a href="https://www.youtube.com/watch?v=m6vik2D2WK0" target="_blank" rel="noopener">YouTube</a></dd></dl><div class="desc-h">概要欄（YouTube）</div><div class="desc">▼出典元ニュース
 排便の音を聞いて“下痢”かを判定するAI　精度98％で特定　YouTubeなどからトイレの音350件を学習
 <a href="https://www.itmedia.co.jp/news/spv/2212/22/news067_0.html" target="_blank" rel="noopener">https://www.itmedia.co.jp/news/spv/2212/22/news067_0.html</a>
 
@@ -93,14 +109,20 @@ youtube以前の過去ログもあります！！</div></div></li>
 ▼stand.fmチャンネルはこちらから！
 <a href="https://stand.fm/channels/6279c952fd1be6fc4607b6d4" target="_blank" rel="noopener">https://stand.fm/channels/6279c952fd1be6fc4607b6d4</a>
 フォローすると更新通知がスマホに届きます。
-youtube以前の過去ログもあります！！</div></div></li>
-  </ol>
+youtube以前の過去ログもあります！！</div></td></tr>
+    </tbody>
+  </table>
 </main>
 <script>
-document.querySelectorAll('.ib').forEach(b => b.addEventListener('click', () => {
+/* 詳細は一度に 1 つだけ開く (ほかに開いているものは閉じる) */
+const ibs = document.querySelectorAll('.ib');
+const setOpen = (b, open) => { b.setAttribute('aria-expanded', String(open));
+  b.closest('tr').classList.toggle('open', open);
+  document.getElementById(b.getAttribute('aria-controls')).hidden = !open; };
+ibs.forEach(b => b.addEventListener('click', () => {
   const open = b.getAttribute('aria-expanded') !== 'true';
-  b.setAttribute('aria-expanded', String(open));
-  document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  ibs.forEach(o => { if (o !== b && o.getAttribute('aria-expanded') === 'true') setOpen(o, false); });
+  setOpen(b, open);
 }));
 </script>
 </body>
