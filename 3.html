@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【003】疑え疑え疑うな　―ニュース！オモコロウォッチ！</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --page: #f9f9f9;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  --unknown: #9a9a9a; --ink-line: #666666; --wash: rgba(102,102,102,0.12);
+  --hl: rgba(37,125,224,0.10); --sel: #191919; --accent: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --page: #0b0b0b;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+    --unknown: #6e6e6e; --ink-line: #9c9c9c; --wash: rgba(156,156,156,0.14);
+    --hl: rgba(51,140,237,0.16); --sel: #efefef; --accent: #338ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text-primary);
+  font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+.sub, .note { color: var(--text-secondary); }
+.note { font-size: 12px; }
+a { color: inherit; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.cast { margin-top: 6px; }
+.back { font-size: 13px; margin-bottom: 6px; }
+.preview-bar { position: sticky; top: 0; z-index: 20; margin: -24px -20px 14px; padding: 6px 20px; font-size: 13px;
+  background: var(--accent); color: #fff; }
+.preview-bar[hidden] { display: none; }
+.back a { color: var(--text-secondary); }
+input.title-in { font: inherit; font-size: 22px; font-weight: 600; width: 100%; border: 1px dashed var(--border);
+  background: transparent; color: inherit; border-radius: 6px; padding: 0 6px; }
+input.cast-in { font: inherit; width: min(640px, 100%); border: 1px dashed var(--border); background: transparent;
+  color: inherit; border-radius: 6px; padding: 0 6px; }
+
+/* 動画 + 字幕 */
+.stage { display: grid; grid-template-columns: minmax(280px, 560px) 1fr; gap: 14px; margin-top: 16px; align-items: start; }
+@media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+.video { aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+.video iframe, .video #yt { width: 100%; height: 100%; border: 0; display: block; }
+.video.audio-only { aspect-ratio: auto; background: none; border-radius: 0; }
+.stage.audio-stage { grid-template-columns: 1fr; gap: 10px; }
+.video audio { width: 100%; }
+.live { display: grid; gap: 6px; align-content: start; min-height: 100%; }
+.live-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; min-height: 2.4em; }
+.live-row .who { padding-top: 4px; }
+.live-text { margin: 0; font-size: 1.07em; line-height: 1.5; padding: 3px 6px; min-height: 2.1em; border-radius: 6px; }
+textarea.live-text { font: inherit; font-size: 1.07em; width: 100%; resize: none; color: var(--text-primary);
+  background: transparent; border: 1px dashed var(--border); field-sizing: content; min-height: 2.2em; max-height: 9em; }
+textarea.live-text:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; background: var(--surface-1); }
+textarea.live-text::placeholder { color: var(--text-secondary); opacity: .6; font-size: 13px; }
+.live-text.sel { box-shadow: inset 3px 0 0 var(--c); background: var(--hl); }
+.who { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; }
+.who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+
+/* ツールバー */
+.toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.toolbar .sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 4px; }
+.toolbar .grow { flex: 1; }
+button { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--hl); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { border-color: var(--accent); }
+.status { font-size: 12px; color: var(--text-secondary); min-width: 9em; }
+.clock { font-variant-numeric: tabular-nums; font-size: 13px; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; color: var(--text-secondary); font-size: 12px; }
+
+/* タイムライン */
+#tl { position: relative; overflow: hidden; touch-action: none; outline: none; cursor: default;
+  -webkit-user-select: none; user-select: none; }
+#tl.panning { cursor: grabbing; }
+#tl:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 6px; }
+#tl svg { position: absolute; left: 0; top: 0; overflow: visible; }
+#tl-labels { position: absolute; left: 0; top: 0; }
+.lane-label { position: absolute; left: 0; display: flex; align-items: center; font-size: 12px; }
+#tl-cues { position: absolute; top: 0; overflow: hidden; }
+.span { position: absolute; border-radius: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 12px; line-height: 1; padding: 0 4px 0 10px; display: flex; align-items: center; z-index: 1;
+  background: color-mix(in srgb, var(--c) 18%, var(--surface-1)); color: var(--text-primary); }
+.span > span { overflow: hidden; text-overflow: ellipsis; }
+.span b { font-weight: 600; margin-right: 4px; }
+.span.empty { font-style: italic; color: var(--text-secondary); }
+.span.sel { box-shadow: inset 0 0 0 1.5px var(--c); }
+.mk { position: absolute; width: 16px; height: 20px; display: flex; align-items: center; justify-content: center;
+  z-index: 5; border-radius: 4px; cursor: pointer; }
+.edit .mk { cursor: grab; }
+.mk svg { width: 12px; height: 12px; overflow: visible; }
+.mk path { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; }
+.mk.end path { stroke-width: 2; }
+.mk.sel { background: var(--surface-1); box-shadow: 0 0 0 2px var(--sel); }
+#tl svg text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+#tl svg .grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+#tl svg .axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+#playhead { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--accent);
+  pointer-events: none; z-index: 3; margin-left: -1px; }
+#playhead .hit { position: absolute; left: -7px; width: 12px; top: 0; bottom: 0; pointer-events: auto; cursor: ew-resize; }
+#playhead .knob { position: absolute; left: -7px; top: 3px; width: 12px; height: 15px; background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); pointer-events: none; }
+#hscroll { overflow-x: scroll; overflow-y: hidden; margin-top: 2px; }
+#hscroll[hidden] { display: none; }
+#hscroll > div { height: 1px; }
+kbd { font: 11px/1.4 ui-monospace, Consolas, monospace; border: 1px solid var(--border); border-radius: 4px;
+  padding: 0 4px; background: var(--page); }
+/* 操作の説明 (折りたたみ) */
+details.help { margin-top: 8px; font-size: 12px; }
+details.help > summary { cursor: pointer; color: var(--text-secondary); width: max-content; }
+.help-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 24px; margin-top: 6px; }
+.help-cols h3 { font-size: 12px; font-weight: 600; margin: 6px 0 2px; }
+.help-cols ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 0; }
+.help-cols li { display: contents; }
+.help-cols li > b { font-weight: 400; padding-right: 2px; }
+/* 校閲 (検索・置換) */
+.viz-root { --find: #d9a400; --find-bg: rgba(255,200,0,0.45); }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --find: #e0b000; --find-bg: rgba(224,176,0,0.40); } }
+mark { background: var(--find-bg); color: inherit; border-radius: 2px; padding: 0 1px; }
+.span.hit { outline: 2px solid var(--find); outline-offset: -1px; }
+.span.hit.cur { outline-width: 3px; z-index: 2; }
+.findbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.findbar label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+.findbar input { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 2px 8px; width: 14em; }
+#fd-box { max-height: 34vh; margin-top: 8px; }
+#fd-box[hidden] { display: none; }
+#fd-list tr.cur td { background: var(--hl); }
+
+/* 選択中の印 */
+#bar { margin-top: 10px; }
+#bar[hidden] { display: none; }
+.fields { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.fields label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+.fields input { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+.fields input.time { width: 7em; font-variant-numeric: tabular-nums; }
+.kind { font-weight: 600; font-size: 13px; }
+
+/* 設定 */
+.settings { display: grid; gap: 12px; }
+.colors { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.colors label { display: inline-flex; gap: 6px; align-items: center; }
+input[type=color] { width: 32px; height: 22px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
+input[type=number] { font: inherit; width: 5em; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+
+/* 折りたたみ */
+details.fold { margin-top: 16px; }
+details.fold > summary { cursor: pointer; font-size: 16px; font-weight: 600; padding: 6px 0; }
+details.fold > summary .note { font-weight: 400; margin-left: 6px; }
+.filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0 8px; }
+select, input[type=search] { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
+.scroll { max-height: 60vh; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+table { border-collapse: collapse; width: 100%; font-size: .93em; }
+/* 公開ページの字幕欄の文字の大きさ・書体 (見る人が切り替える。ブラウザに覚えておく。ほかの文字には効かせない) */
+.live.fs-s .live-text { font-size: 15px; } .live.fs-m .live-text { font-size: 18px; } .live.fs-l .live-text { font-size: 22px; }
+.live.mincho .live-text { font-family: "Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "BIZ UDMincho", serif; }
+.textopts { float: right; display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--text-secondary); margin-left: 12px; }
+.textopts button { font-size: 12px; padding: 1px 8px; }
+.textopts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.textopts .gap { width: 6px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 12px; white-space: nowrap; position: sticky; top: 0;
+  background: var(--surface-1); }
+th button { border: 0; background: none; padding: 0; color: inherit; font: inherit; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td button.time { font-variant-numeric: tabular-nums; padding: 0 6px; }
+tr.current td { background: var(--hl); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <header>
+    <div class="preview-bar" id="preview-bar" hidden role="status">プレビュー（まだ公開していません）— 公開されるページと同じ内容です。問題なければ編集ページで公開してください。</div>
+    <nav class="back" id="back" hidden></nav>
+    <div class="textopts view-only" role="group" aria-label="字幕の文字の表示">字幕の文字
+      <button data-fs="s" aria-pressed="false">小</button><button data-fs="m" aria-pressed="false">中</button><button data-fs="l" aria-pressed="false">大</button>
+      <span class="gap"></span>
+      <button data-ff="gothic" aria-pressed="false">ゴシック</button><button data-ff="mincho" aria-pressed="false">明朝</button>
+    </div>
+    <div id="title-box"></div>
+    <div class="sub" id="sub"></div>
+    <div class="cast" id="cast"></div>
+  </header>
+
+  <section class="stage">
+    <div class="video" id="video"><div id="yt"></div></div>
+    <div class="card live" id="live" aria-label="字幕"></div>
+  </section>
+  <p class="note" id="media-note" hidden></p>
+
+  <section class="card" style="margin-top:14px">
+    <div class="toolbar" id="toolbar">
+      <span class="edit-only">
+        <button id="b-undo" title="元に戻す (Ctrl+Z)">元に戻す</button>
+        <button id="b-redo" title="やり直す (Ctrl+Shift+Z)">やり直す</button>
+      </span>
+      <span class="sep edit-only"></span>
+      <span class="edit-only">
+        <button id="b-add" title="再生位置に発話を追加 (N / 段の空いた所をダブルクリック)">発話を追加</button>
+        <button id="b-end" title="再生位置で字幕を消す印を追加 (E / 段の上で右クリック)">終了を追加</button>
+        <button id="b-merge" title="選択した発話を 1 つにまとめる (M)">結合</button>
+        <button id="b-del" title="選択した印を削除 (Delete)">削除</button>
+        <button id="b-find" title="語を検索して置換する (Ctrl+F)">校閲</button>
+      </span>
+      <span class="sep edit-only"></span>
+      <span class="edit-only">
+        <button id="b-save" class="primary" title="保存 (Ctrl+S)。変更は 2 秒後に自動でも保存されます">保存</button>
+        <button id="b-preview" title="保存して、公開用ページを新しいタブで確認する (公開はしません)">プレビュー</button>
+        <button id="b-publish" title="編集結果を埋め込んだ公開用 HTML を書き出す">公開用に書き出す</button>
+      </span>
+      <span class="status edit-only" id="status" role="status"></span>
+      <span class="grow"></span>
+      <span class="clock" id="clock">0:00.00</span>
+      <span class="edit-only">
+        <button id="b-zout" aria-label="縮小">－</button><button id="b-zin" aria-label="拡大">＋</button>
+        <button id="b-zall">全体</button>
+        <label class="chk"><input type="checkbox" id="follow" checked> 再生位置に追従</label>
+      </span>
+    </div>
+    <div id="tl" tabindex="0" aria-label="タイムライン">
+      <svg id="tl-svg"></svg>
+      <div id="tl-labels"></div>
+      <div id="tl-cues"></div>
+      <div id="playhead"><div class="knob"></div><div class="hit" title="ドラッグで再生位置を 1 f 単位で移動"></div></div>
+    </div>
+    <div id="hscroll" hidden aria-label="表示範囲のスクロール"><div></div></div>
+    <details class="help edit-only">
+      <summary>操作の説明</summary>
+      <div class="help-cols">
+        <div>
+          <h3>記号</h3>
+          <ul>
+            <li><b>✕</b>：発話の始まり</li>
+            <li><b>⊣</b>：字幕を消す印</li>
+            <li><b>色の帯</b>：字幕が出ている間（表示時間が過ぎるか、同じ人の次の印で消える）</li>
+            <li><b><mark>黄色</mark>の枠</b>：校閲で検索した語を含む発話</li>
+            <li><b>灰色のグラフ</b>：笑い確率（笑い声の検出）</li>
+          </ul>
+          <h3>字幕欄（上のテキスト）</h3>
+          <ul>
+            <li><b>何もない欄に入力</b>：再生位置に発話を追加</li>
+            <li><b><kbd>Shift</kbd>+<kbd>Enter</kbd></b>：カーソル位置で分割（後半は 2 秒後の新しい発話に）</li>
+            <li><b><kbd>Enter</kbd> / <kbd>Esc</kbd></b>：編集を終了</li>
+            <li><b>文頭・文末の空白</b>：編集を終えると自動で消す</li>
+          </ul>
+        </div>
+        <div>
+          <h3>マウス</h3>
+          <ul>
+            <li><b>✕/⊣ をクリック</b>：選択</li>
+            <li><b><kbd>Shift</kbd>/<kbd>Ctrl</kbd>+クリック</b>：追加選択</li>
+            <li><b>✕/⊣ をドラッグ</b>：移動（上下で話者を変更）</li>
+            <li><b><kbd>Alt</kbd>+ドラッグ</b>：吸着せずに移動</li>
+            <li><b>✕ をダブルクリック</b>：字幕を編集</li>
+            <li><b>段の空いた所をダブルクリック</b>：発話を追加</li>
+            <li><b>段の上で右クリック</b>：⊣ を追加</li>
+            <li><b>空いた所をドラッグ</b>：表示範囲を移動</li>
+            <li><b>再生位置の線・目盛りをドラッグ</b>：再生位置を移動</li>
+            <li><b>ホイール / 下のスクロールバー</b>：左右に移動</li>
+            <li><b><kbd>Ctrl</kbd>+ホイール</b>：拡大・縮小</li>
+          </ul>
+        </div>
+        <div>
+          <h3>キーボード</h3>
+          <ul>
+            <li><b><kbd>Space</kbd></b>：再生 / 停止</li>
+            <li><b><kbd>,</kbd> / <kbd>.</kbd></b>：1 f 戻る / 進む</li>
+            <li><b><kbd>←</kbd> / <kbd>→</kbd></b>：選択中の印を 1 f 移動（選択がなければ再生位置）</li>
+            <li><b><kbd>Shift</kbd>+<kbd>←</kbd> / <kbd>→</kbd></b>：10 f 移動</li>
+            <li><b><kbd>N</kbd></b>：発話を追加</li>
+            <li><b><kbd>E</kbd></b>：終了（⊣）を追加</li>
+            <li><b><kbd>M</kbd></b>：選択した発話を結合</li>
+            <li><b><kbd>Delete</kbd></b>：選択した印を削除</li>
+            <li><b><kbd>Enter</kbd></b>：選択中の発話の字幕を編集</li>
+            <li><b><kbd>Esc</kbd></b>：選択を解除</li>
+            <li><b><kbd>Ctrl</kbd>+<kbd>Z</kbd></b>：元に戻す</li>
+            <li><b><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></b>：やり直す</li>
+            <li><b><kbd>Ctrl</kbd>+<kbd>S</kbd></b>：保存</li>
+            <li><b><kbd>Ctrl</kbd>+<kbd>F</kbd></b>：校閲（検索・置換）を開く</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <div id="bar" class="fields edit-only" hidden>
+      <span class="kind" id="p-kind"></span>
+      <label>話者 <input id="p-spk" list="spk-list" size="12" autocomplete="off"></label>
+      <datalist id="spk-list"></datalist>
+      <label>時刻 <input id="p-t" class="time" inputmode="decimal"></label>
+      <button id="p-play">ここから再生</button>
+      <span class="note" id="p-info"></span>
+    </div>
+  </section>
+
+  <details class="fold edit-only" id="d-find">
+    <summary>校閲（検索・置換）<span class="note" id="find-count"></span></summary>
+    <div class="card">
+      <div class="findbar">
+        <label>検索 <input type="search" id="fd-q" autocomplete="off" spellcheck="false" placeholder="探す語" title="Enter で次へ、Shift+Enter で前へ"></label>
+        <label>置換後 <input type="text" id="fd-r" autocomplete="off" spellcheck="false" placeholder="（空なら削除）" title="Enter で置換"></label>
+        <span><button id="fd-prev" title="前の候補 (Shift+Enter)">前へ</button><button id="fd-next" title="次の候補 (Enter)">次へ</button></span>
+        <span><button id="fd-rep" title="選択中の候補を置換して次へ">置換</button><button id="fd-all" title="見つかったものをすべて置換 (元に戻すで 1 回で戻せます)">すべて置換</button></span>
+        <span class="note" id="fd-status" role="status"></span>
+      </div>
+      <div class="scroll" id="fd-box" hidden><table id="fd-list"></table></div>
+    </div>
+  </details>
+
+  <details class="fold edit-only" id="d-settings">
+    <summary>設定</summary>
+    <div class="card settings">
+      <label class="fields"><span>字幕の表示時間</span> <input type="number" id="s-sec" min="0.5" max="60" step="0.5"> 秒
+        <span class="note">（同じ人の次の発話か ⊣ が先に来たらそこで消えます）</span></label>
+      <div>
+        <div class="note" style="margin-bottom:4px">各メンバーの色</div>
+        <div class="colors" id="s-colors"></div>
+      </div>
+      <div><button id="s-reset">色を既定に戻す</button></div>
+    </div>
+  </details>
+
+  <details class="fold" id="d-list">
+    <summary>文字起こし（全文）<span class="note" id="list-count"></span></summary>
+    <div class="filters">
+      <select id="f-spk" aria-label="話者で絞り込む"><option value="">すべての話者</option></select>
+      <input type="search" id="f-q" placeholder="テキストを検索" aria-label="テキストを検索">
+      <span style="flex:1"></span>
+      <span class="note">全文を保存：</span>
+      <button id="dl-txt" title="読みやすいテキスト形式（[時刻] 話者：発話）">テキスト (.txt)</button>
+      <button id="dl-csv" title="Excel などの表計算ソフトで開ける形式">CSV (.csv)</button>
+    </div>
+    <div class="scroll" id="list-box"><table id="t-list"></table></div>
+  </details>
+
+  <details class="fold edit-only" id="d-laughs">
+    <summary>笑い<span class="note" id="laugh-count"></span></summary>
+    <p class="note">笑い声の検出（PANNs）で見つかった区間です。確率が低いもの（0.02 未満）は大きな声のこともあります。発話比は番組内の発話の音量との差。時刻を押すと 3 秒前から再生します。</p>
+    <div class="scroll"><table id="t-laughs"></table></div>
+  </details>
+  <div class="visually-hidden" aria-live="polite" id="sr"></div>
+</main>
+
+<script type="application/json" id="data">{"episode": "Z8p_WDTcpdY", "title": "【003】疑え疑え疑うな　―ニュース！オモコロウォッチ！", "channel": "ニュース! オモコロウォッチ", "upload_date": "20230204", "published": 1675522818, "url": "https://www.youtube.com/watch?v=Z8p_WDTcpdY", "description": "▼出典元ニュース\nトヨタ社長交代、会見後の音声が「かわいい」と話題　豊田社長「笑顔がほしかったね」→佐藤新社長「緊張したー（笑）」初々しく心境吐露\nhttps://nlab.itmedia.co.jp/nl/articles/2301/27/news146.html\n\n▼出てる人\n永田→https://twitter.com/nagatabros\n原宿→https://twitter.com/haraajukku\nダ･ヴィンチ･恐山→https://twitter.com/d_v_osorezan\n\n▼記事ページはこちらから！\nhttps://omocoro.jp/radio/382630/\nメールはこちらからお送りください！！\n\n▼stand.fmチャンネルはこちらから！\nhttps://stand.fm/channels/6279c952fd1be6fc4607b6d4\nフォローすると更新通知がスマホに届きます。\nyoutube以前の過去ログもあります！！", "youtube_id": "Z8p_WDTcpdY", "audio_url": "https://omocoro.heteml.net/radio/watch/watch003.mp3", "cast": ["永田", "原宿", "ダ･ヴィンチ･恐山"], "regulars": ["永田", "原宿", "恐山"], "duration": 818.2, "cues": [{"t": 0.43, "speaker": "永田", "text": "ニュース！オモコロウォッチ！"}, {"t": 2.0, "speaker": "原宿", "text": "仙台"}, {"t": 4.133, "speaker": "原宿", "text": "ずんだもち"}, {"t": 5.167, "speaker": "永田", "text": "永田です"}, {"t": 6.1, "speaker": "原宿", "text": "原宿です"}, {"t": 7.1, "speaker": "恐山", "text": "恐山です"}, {"t": 7.81, "speaker": "永田", "text": "というわけで今週もね やっぱ気になるネットニュースを"}, {"t": 11.89, "speaker": "恐山", "text": "いっぱいありますから"}, {"t": 14.6, "speaker": "原宿", "text": "あるかな"}, {"t": 15.8, "speaker": "永田", "text": "え？ どうしたんすか"}, {"t": 16.367, "speaker": "恐山", "text": "あるでしょ"}, {"t": 17.133, "speaker": "原宿", "text": "なかなかないっていう日もあるね"}, {"t": 20.73, "speaker": "永田", "text": "そういう週もある"}, {"t": 22.03, "speaker": "原宿", "text": "そういう週もあるからね"}, {"t": 24.09, "speaker": "恐山", "text": "あるんですよいっぱいね"}, {"t": 25.9, "speaker": "原宿", "text": "ニュース自体はね"}, {"t": 27.13, "speaker": "恐山", "text": "寿司屋の"}, {"t": 28.29, "speaker": "原宿", "text": "あー出た"}, {"t": 29.867, "speaker": "原宿", "text": "今すごいね 回転寿司屋で大暴れ"}, {"t": 33.467, "speaker": "永田", "text": "そうだねー"}, {"t": 35.2, "speaker": "原宿", "text": "なんかどうなってんの今"}, {"t": 36.87, "speaker": "永田", "text": "何年かに一回その周期来ない？"}, {"t": 38.7, "speaker": "原宿", "text": "あ 確かに"}, {"t": 39.5, "speaker": "恐山", "text": "なんかあるんでしょうね"}, {"t": 41.0, "speaker": "恐山", "text": "昆虫が急に増えるみたいな"}, {"t": 43.0, "speaker": "原宿", "text": "蝉が？ 蝉が出てくるみたいな"}, {"t": 45.1, "speaker": "恐山", "text": "月の満ち引きみたいな"}, {"t": 47.05, "speaker": "原宿", "text": "なんか急にさ 最近もうドカーンっていう"}, {"t": 50.433, "speaker": "永田", "text": "いや今回その大きいのがあると"}, {"t": 53.7, "speaker": "永田", "text": "そこですごい罰されて これをやっちゃいけないよねってなるけど"}, {"t": 57.8, "speaker": "永田", "text": "何年か経つと世代が変わって 忘れてっていうのが発生するんじゃない？"}, {"t": 62.69, "speaker": "原宿", "text": "あのアイスケースに入って捕まった先輩やべえよな みたいな話がされなく"}, {"t": 67.667, "speaker": "原宿", "text": "昔話がもう されなくなっていったら"}, {"t": 68.95, "speaker": "永田", "text": "そうそうそう"}, {"t": 70.67, "speaker": "恐山", "text": "そういうことなんだ"}, {"t": 71.97, "speaker": "原宿", "text": "だからさ もう民話がなくなっていくわけじゃん"}, {"t": 74.733, "speaker": "原宿", "text": "アイスケースの中に入ったらバチが当たるっていう"}, {"t": 77.67, "speaker": "永田", "text": "でもこれ誰もやってないから新しくね っていう"}, {"t": 81.1, "speaker": "永田", "text": "気持ちだけが先行して"}, {"t": 83.867, "speaker": "永田", "text": "そうなっちゃうんですよ"}, {"t": 84.933, "speaker": "原宿", "text": "そこでふざけるのはまだ新しいから"}, {"t": 88.467, "speaker": "原宿", "text": "いいんじゃないかっていう気持ちが"}, {"t": 90.933, "speaker": "永田", "text": "まあ それはわかんないですけど"}, {"t": 93.2, "speaker": "永田", "text": "そこはちょっと触れづらいじゃないですか そういうニュースはちょっとね"}, {"t": 97.3, "speaker": "恐山", "text": "あともうみんな散々語ってるしね"}, {"t": 99.2, "speaker": "永田", "text": "そうそう そうなんです"}, {"t": 100.57, "speaker": "原宿", "text": "まあまあ あえて取り上げることでもない"}, {"t": 103.13, "speaker": "永田", "text": "今週のニュース 原宿さんお願いします"}, {"t": 105.57, "speaker": "原宿", "text": "じゃあ私から読ませていただきます"}, {"t": 107.633, "speaker": "恐山", "text": "お願いします"}, {"t": 109.1, "speaker": "原宿", "text": "トヨタ社長交代 会見後の音声がかわいいと話題"}, {"t": 114.933, "speaker": "原宿", "text": "これ知ってます？"}, {"t": 116.6, "speaker": "原宿", "text": "トヨタの トヨタ自動車の社長が変わりまして"}, {"t": 121.4, "speaker": "永田", "text": "めっちゃ大きいニュースですよね"}, {"t": 123.21, "speaker": "原宿", "text": "経済として大きいニュースですよね"}, {"t": 125.233, "speaker": "永田", "text": "正直知らなかった"}, {"t": 127.8, "speaker": "恐山", "text": "あんまね 車も乗らないし"}, {"t": 129.467, "speaker": "原宿", "text": "大きい話ですよ トップが"}, {"t": 130.57, "speaker": "永田", "text": "そうだよね めちゃめちゃすごい"}, {"t": 132.27, "speaker": "原宿", "text": "日本を代表する企業のトップが変わったんですから"}, {"t": 136.4, "speaker": "原宿", "text": "新しい社長が"}, {"t": 138.967, "speaker": "原宿", "text": "今までは豊田章男社長だったんですけども"}, {"t": 142.767, "speaker": "原宿", "text": "これがお若い 佐藤浩二さん"}, {"t": 146.59, "speaker": "原宿", "text": "執行役員みたいな 元々は役員の人だったのかな？"}, {"t": 150.667, "speaker": "原宿", "text": "それが社長に繰り上がって"}, {"t": 153.033, "speaker": "恐山", "text": "すごい！"}, {"t": 153.6, "speaker": "原宿", "text": "会見をYouTubeライブでやって よろしくお願いしますみたいな"}, {"t": 158.267, "speaker": "原宿", "text": "力強い挨拶の後ですね そこで映像が終わったんですけども"}, {"t": 162.833, "speaker": "原宿", "text": "終わった後に マイクを切り忘れてた みたいな"}, {"t": 167.61, "speaker": "原宿", "text": "その場にいた役員たちの雑談みたいなのが"}, {"t": 171.033, "speaker": "原宿", "text": "ちょっと放送に乗っかったんですよ"}, {"t": 174.833, "speaker": "原宿", "text": "これがですね 終了です みたいな"}, {"t": 178.367, "speaker": "原宿", "text": "スタッフの声がかかった後に"}, {"t": 181.0, "speaker": "原宿", "text": "トヨタ社長 前社長がですね"}, {"t": 184.067, "speaker": "恐山", "text": "なんと言った"}, {"t": 184.8, "speaker": "原宿", "text": "最後笑顔が欲しかったね～"}, {"t": 188.0, "speaker": "原宿", "text": "あれを笑顔でやったらパーフェクトだったね～ みたいな"}, {"t": 192.52, "speaker": "原宿", "text": "それでみんなが はははは みたいなことを笑って"}, {"t": 196.3, "speaker": "原宿", "text": "新しい社長が 緊張したー みたいな"}, {"t": 201.68, "speaker": "原宿", "text": "あとその上の会長も 決意 って言っちゃったかな"}, {"t": 206.3, "speaker": "原宿", "text": "決意 って言う時にやっぱグッと力がな"}, {"t": 208.98, "speaker": "恐山", "text": "真面目な感じで"}, {"t": 211.467, "speaker": "原宿", "text": "力入っちゃった みたいな"}, {"t": 212.9, "speaker": "原宿", "text": "ちょっと力入っちゃいましたね～ みたいな"}, {"t": 216.92, "speaker": "原宿", "text": "で トヨタの会見終わって"}, {"t": 220.033, "speaker": "原宿", "text": "その後のネットの反応"}, {"t": 222.9, "speaker": "原宿", "text": "いいですね 人間くさい かわいい"}, {"t": 226.867, "speaker": "原宿", "text": "なんかいい会社"}, {"t": 228.34, "speaker": "永田", "text": "なるほどね"}, {"t": 229.22, "speaker": "原宿", "text": "みたいな"}, {"t": 229.6, "speaker": "恐山", "text": "あ これ"}, {"t": 230.3, "speaker": "恐山", "text": "これ悪いこと言う"}, {"t": 231.767, "speaker": "原宿", "text": "おい"}, {"t": 232.733, "speaker": "原宿", "text": "悪いこと言うって予感を感じるんじゃない"}, {"t": 237.2, "speaker": "永田", "text": "そんなこと言わないっす"}, {"t": 239.433, "speaker": "永田", "text": "トヨタって優秀な広報担当が入って"}, {"t": 242.64, "speaker": "恐山", "text": "いやいや ほらもう悪いこと言って..."}, {"t": 244.7, "speaker": "永田", "text": "言ってない 褒めてるでしょ"}, {"t": 245.867, "speaker": "恐山", "text": "悪いわ"}, {"t": 247.3, "speaker": "原宿", "text": "これ あったか？"}, {"t": 249.0, "speaker": "恐山", "text": "いやいや ないないない"}, {"t": 251.133, "speaker": "原宿", "text": "サジェストがあったか これ"}, {"t": 251.367, "speaker": "恐山", "text": "やらないよ！"}, {"t": 253.0, "speaker": "恐山", "text": "そんなんやらない"}, {"t": 253.767, "speaker": "原宿", "text": "枠 一応ここまで取っといて"}, {"t": 256.567, "speaker": "原宿", "text": "一旦画面消しますけど マイク生きてます"}, {"t": 260.133, "speaker": "原宿", "text": "はいどうぞ"}, {"t": 262.8, "speaker": "恐山", "text": "やんないんだよ"}, {"t": 263.8, "speaker": "恐山", "text": "トヨタぐらいの会社が そんな"}, {"t": 266.133, "speaker": "恐山", "text": "ちょこちょこしたネットベンチャー みたいなことやらないんだよ"}, {"t": 269.633, "speaker": "永田", "text": "逆に考えてよ"}, {"t": 272.067, "speaker": "永田", "text": "そんな重大な配信で"}, {"t": 275.0, "speaker": "永田", "text": "マイクの切り忘れ っていう初歩の初歩のミス"}, {"t": 278.467, "speaker": "永田", "text": "それをトヨタさんがやりますかと 世界のトヨタが"}, {"t": 281.94, "speaker": "原宿", "text": "そこもコンプライアンスで 守るべき"}, {"t": 285.62, "speaker": "永田", "text": "大事 めちゃめちゃ大事でしょ"}, {"t": 287.92, "speaker": "原宿", "text": "マイク切り忘れなんてさ 初歩的なことやってさ"}, {"t": 291.733, "speaker": "原宿", "text": "社長がなんかいきなりさ ふざっけんなよお！！ みたいな"}, {"t": 296.033, "speaker": "原宿", "text": "おめえら何してんだよお前らよお！"}, {"t": 299.2, "speaker": "恐山", "text": "轢き殺すぞ！ みたいな"}, {"t": 302.433, "speaker": "原宿", "text": "急にブチ切れとかが入っちゃったら よくあるじゃん ブチ切れ音声"}, {"t": 306.7, "speaker": "永田", "text": "あるね 流出するよ"}, {"t": 308.02, "speaker": "原宿", "text": "流出みたいなのあるじゃん そんなリスクを犯すかというか"}, {"t": 312.033, "speaker": "原宿", "text": "そんな結構なことじゃない？ と思う"}, {"t": 314.5, "speaker": "恐山", "text": "実際は結構ヤバいことですよね"}, {"t": 316.12, "speaker": "原宿", "text": "株価にだいぶ影響しちゃう"}, {"t": 318.96, "speaker": "恐山", "text": "次の会議の予定とか話したら"}, {"t": 321.3, "speaker": "恐山", "text": "それが株価動かしちゃうわけだから"}, {"t": 323.54, "speaker": "原宿", "text": "なんか機密とかね"}, {"t": 325.78, "speaker": "原宿", "text": "そういうのをさ ポロッて言っちゃったりとかしたら ヤバいんだもん"}, {"t": 331.42, "speaker": "永田", "text": "担当者 クビでしょ"}, {"t": 334.16, "speaker": "恐山", "text": "いやもうOBS Studioいじってた人は"}, {"t": 338.6, "speaker": "永田", "text": "やっぱそれでやってんのかな"}, {"t": 339.7, "speaker": "原宿", "text": "OBSでやってんのかな"}, {"t": 341.76, "speaker": "原宿", "text": "そんなツールを使ってるかわかんない"}, {"t": 343.733, "speaker": "原宿", "text": "もう車に関われないですよ そうそうこんなことをしてたら"}, {"t": 348.26, "speaker": "恐山", "text": "一生ワイパーでしょ"}, {"t": 351.033, "speaker": "永田", "text": "ワイパーされる"}, {"t": 353.467, "speaker": "原宿", "text": "ワイパーの部署が そんな日陰とは思ってない"}, {"t": 356.733, "speaker": "永田", "text": "そんなことはない"}, {"t": 357.8, "speaker": "恐山", "text": "お前ワイパーだ"}, {"t": 359.3, "speaker": "原宿", "text": "お前あの 出るとこな 液"}, {"t": 361.533, "speaker": "原宿", "text": "液 出るとこ"}, {"t": 364.3, "speaker": "永田", "text": "大事だろ あれ"}, {"t": 366.3, "speaker": "恐山", "text": "全部大事ですけど"}, {"t": 369.32, "speaker": "原宿", "text": "そんなリスクマネジメントあるかなと思ったんですけど"}, {"t": 373.82, "speaker": "恐山", "text": "あったってことでしょうそれは"}, {"t": 375.96, "speaker": "原宿", "text": "本当に？"}, {"t": 376.86, "speaker": "恐山", "text": "テレビ局ですらたまにやってますよ"}, {"t": 381.68, "speaker": "恐山", "text": "感謝祭の時に東京03が紳助にどつかれたのと"}, {"t": 387.433, "speaker": "恐山", "text": "同じことです"}, {"t": 389.167, "speaker": "永田", "text": "生放送は怖いってこと？"}, {"t": 391.767, "speaker": "原宿", "text": "あれはそうね コンプラ的にはもうね"}, {"t": 395.233, "speaker": "原宿", "text": "ダメですけど"}, {"t": 396.4, "speaker": "恐山", "text": "疑うのは良くない"}, {"t": 397.64, "speaker": "永田", "text": "まあ確かに これはだからやっぱ あれですよ"}, {"t": 401.167, "speaker": "永田", "text": "すみません 義務としてちょっと疑いました"}, {"t": 404.367, "speaker": "原宿", "text": "まあね"}, {"t": 404.633, "speaker": "恐山", "text": "まあね"}, {"t": 404.76, "speaker": "永田", "text": "こういう疑いを入れとかないと"}, {"t": 408.8, "speaker": "永田", "text": "ぬるくなったな オモコロウォッチ って言われちゃうんで"}, {"t": 410.76, "speaker": "原宿", "text": "なんて言うんでしょう"}, {"t": 411.7, "speaker": "原宿", "text": "疑う人もいるじゃん それは"}, {"t": 416.06, "speaker": "原宿", "text": "聞いたんですけど 本当にそんなね"}, {"t": 419.9, "speaker": "原宿", "text": "作り込まれたような印象でもなく"}, {"t": 423.167, "speaker": "原宿", "text": "自然な会話を 社長たちの 話してて"}, {"t": 427.667, "speaker": "原宿", "text": "僕も正直 好感は 持ちましたそれは"}, {"t": 432.22, "speaker": "永田", "text": "俺ちょっとね 俺もわざとじゃないと思う 正直言って"}, {"t": 436.833, "speaker": "永田", "text": "わざとではないと思う"}, {"t": 438.2, "speaker": "永田", "text": "それ一個みんなにも言いたいんだけど"}, {"t": 441.533, "speaker": "永田", "text": "そんな 上がるほどか？"}, {"t": 445.3, "speaker": "恐山", "text": "いやいやいや"}, {"t": 446.067, "speaker": "永田", "text": "それは悪い意味で言ってんじゃなくて"}, {"t": 448.067, "speaker": "永田", "text": "みんなさ"}, {"t": 449.367, "speaker": "永田", "text": "悪い奴だと思いすぎなんだよ そもそも社長を"}, {"t": 452.867, "speaker": "原宿", "text": "なるほどね"}, {"t": 453.56, "speaker": "恐山", "text": "副社長が今言ってますね"}, {"t": 454.84, "speaker": "永田", "text": "そうそうそう 社長ってなんかさ 偉そうにして"}, {"t": 458.3, "speaker": "永田", "text": "顎でこうさ おい みたいなことをね こき使って"}, {"t": 462.233, "speaker": "永田", "text": "なんか会見とか終わったらさ"}, {"t": 464.2, "speaker": "永田", "text": "チッ だりーなー って"}, {"t": 466.1, "speaker": "永田", "text": "おい 早く銀座行くぞ"}, {"t": 468.6, "speaker": "永田", "text": "クソだりー 片しとけよお前！ みたいな"}, {"t": 472.767, "speaker": "永田", "text": "ことだとみんな思ってる"}, {"t": 474.5, "speaker": "恐山", "text": "漫画とかに出てくる社長とかって だいたい悪いから"}, {"t": 478.833, "speaker": "永田", "text": "権力構造がさ"}, {"t": 480.42, "speaker": "原宿", "text": "正直悪くあってほしい っていう願望もどこかに"}, {"t": 484.46, "speaker": "永田", "text": "そっちの方が俺好感度上がる"}, {"t": 487.633, "speaker": "永田", "text": "なんて悪いやつがやってるんだ 悪すぎるだろ"}, {"t": 491.3, "speaker": "原宿", "text": "こうじゃなきゃやっぱ 生き残れないんだろうなみたいなね"}, {"t": 495.167, "speaker": "原宿", "text": "そっちもあるよね"}, {"t": 496.96, "speaker": "永田", "text": "ちょっとさ和ませつつも"}, {"t": 499.5, "speaker": "永田", "text": "ちょっと 固かったな～おいおいみたいなやつ"}, {"t": 503.267, "speaker": "永田", "text": "先輩のほんとOBのイジリ 部活のOBが"}, {"t": 507.52, "speaker": "恐山", "text": "おじさんですけどね"}, {"t": 509.267, "speaker": "永田", "text": "言ってるみたいなもんでさ"}, {"t": 511.3, "speaker": "永田", "text": "普通なのよ言うたら"}, {"t": 513.533, "speaker": "永田", "text": "えっ"}, {"t": 514.333, "speaker": "永田", "text": "そうだろ人間って 普通なことが起きてるんだから"}, {"t": 518.733, "speaker": "永田", "text": "そらそうだよって みんなが社長とか"}, {"t": 521.733, "speaker": "永田", "text": "重役に対しての悪幻想を 抱きすぎなんですよ"}, {"t": 526.12, "speaker": "恐山", "text": "重役クラスで空気悪い会社って 多分終わり"}, {"t": 529.34, "speaker": "永田", "text": "いないよ いないよ そんでさしかも"}, {"t": 532.2, "speaker": "永田", "text": "若い執行役員の人を やっぱ社長に据えてるみたいな"}, {"t": 536.1, "speaker": "原宿", "text": "そうなんですよ"}, {"t": 536.86, "speaker": "永田", "text": "そんなのもうめっちゃいい状態じゃん"}, {"t": 540.133, "speaker": "永田", "text": "その場は少なくとも"}, {"t": 541.867, "speaker": "永田", "text": "まあ ちょっと広げて役員全体とかだったら"}, {"t": 545.067, "speaker": "永田", "text": "すげー派閥とか ゴリゴリの派閥とか"}, {"t": 548.567, "speaker": "恐山", "text": "当然社内政治はあるでしょ トヨタレベルは"}, {"t": 551.433, "speaker": "原宿", "text": "あるかもしれません"}, {"t": 552.233, "speaker": "恐山", "text": "すごいあるでしょ"}, {"t": 552.967, "speaker": "永田", "text": "わかんないですけど その場はさ それはね"}, {"t": 555.7, "speaker": "永田", "text": "もう全員がね 現社長やグリーンの人たちが集まって"}, {"t": 560.967, "speaker": "永田", "text": "ちょっと 上がってるなおい"}, {"t": 563.58, "speaker": "原宿", "text": "頑張れお前"}, {"t": 566.467, "speaker": "永田", "text": "別の記事ですけど なんかで見たのが"}, {"t": 569.9, "speaker": "永田", "text": "エリートってすごい 感じ悪いし"}, {"t": 573.233, "speaker": "永田", "text": "ここは僕の仕事じゃないんで ここまでが僕の仕事だとか"}, {"t": 577.167, "speaker": "永田", "text": "定時でパッと帰ったりしてさ っていうのが"}, {"t": 579.567, "speaker": "永田", "text": "エリートの一般的なイメージだと思う"}, {"t": 582.16, "speaker": "原宿", "text": "イメージあるよね"}, {"t": 582.92, "speaker": "永田", "text": "実は逆で"}, {"t": 585.333, "speaker": "永田", "text": "キャリア職じゃない人の方が"}, {"t": 587.633, "speaker": "永田", "text": "成果を求められていない仕事をする人の方が"}, {"t": 591.167, "speaker": "永田", "text": "定時とかでパッと帰って それはいいんだけど"}, {"t": 594.2, "speaker": "永田", "text": "必要以上の仕事をしない"}, {"t": 596.4, "speaker": "永田", "text": "どちらかというとそっちの方が冷たくて"}, {"t": 598.5, "speaker": "永田", "text": "エリート職、キャリア職 上昇志向がある人はむしろ優しい"}, {"t": 603.0, "speaker": "永田", "text": "っていうのが研究として出てる"}, {"t": 606.567, "speaker": "永田", "text": "それはやっぱ上に行くってことは コミュニケーションを取って"}, {"t": 610.933, "speaker": "永田", "text": "人とかをまとめるとか そういうのを 率先してやるから"}, {"t": 615.9, "speaker": "永田", "text": "自分の仕事以上 今の仕事以上のことをやるから"}, {"t": 619.333, "speaker": "永田", "text": "むしろ いい人みたいな 振る舞いとしては"}, {"t": 621.067, "speaker": "原宿", "text": "人当たりが良くないと"}, {"t": 623.7, "speaker": "永田", "text": "トヨタのトップなんですよ そこの鬼なわけですよ"}, {"t": 627.567, "speaker": "恐山", "text": "器ですよ 大きな大きな"}, {"t": 629.667, "speaker": "原宿", "text": "めちゃくちゃコミュ力高いだろうな"}, {"t": 631.8, "speaker": "永田", "text": "しかも2代目 2代目というかそう創業者じゃないわけじゃん"}, {"t": 636.3, "speaker": "永田", "text": "それなんて もうそこの固まりの人なわけ"}, {"t": 639.533, "speaker": "原宿", "text": "やばい 妖怪かも"}, {"t": 643.5, "speaker": "原宿", "text": "コミュニケーションのお化け"}, {"t": 644.8, "speaker": "永田", "text": "お化けよ"}, {"t": 646.367, "speaker": "恐山", "text": "だってベンツの社長とかとご飯食べてんでしょ多分"}, {"t": 649.06, "speaker": "永田", "text": "いや分かんないけどね"}, {"t": 650.02, "speaker": "恐山", "text": "そのぐらいのラインの人なんだから"}, {"t": 653.333, "speaker": "永田", "text": "そこをさ 信じろよ まず"}, {"t": 657.633, "speaker": "永田", "text": "トヨタを信じろ そんななんか裏でさ"}, {"t": 660.633, "speaker": "永田", "text": "もう 新社長が おいだりーなーお前よお！みたいな"}, {"t": 665.833, "speaker": "永田", "text": "んで俺がこんなことやんなきゃいけねえんだよ"}, {"t": 667.92, "speaker": "恐山", "text": "分かんない 川崎はそうかも"}, {"t": 670.133, "speaker": "永田", "text": "違う違う"}, {"t": 672.66, "speaker": "永田", "text": "そんなやつになるわけないのよ"}, {"t": 676.067, "speaker": "永田", "text": "それをまず信じろ 一回トヨタを お前ら"}, {"t": 682.267, "speaker": "原宿", "text": "上に立つ人間なんてもう"}, {"t": 683.9, "speaker": "原宿", "text": "カスみてーな奴か みたいな そういうイメージがやっぱあるじゃんそう"}, {"t": 689.44, "speaker": "恐山", "text": "そうじゃないとだって小市民は自分のプライドがやっぱり"}, {"t": 692.9, "speaker": "恐山", "text": "保てないでしょ"}, {"t": 695.967, "speaker": "恐山", "text": "性悪で貧乏ってもうなんもいいとこねーよ俺 ってなるぐらいなら"}, {"t": 700.133, "speaker": "恐山", "text": "社長ぐらい悪党であってほしい"}, {"t": 702.167, "speaker": "原宿", "text": "そうなのよ それがやっぱこういうニュースが出た瞬間"}, {"t": 705.067, "speaker": "原宿", "text": "やっぱクルッとこう 手のひらが 変わってしまうのかも"}, {"t": 711.0, "speaker": "永田", "text": "すごいわ"}, {"t": 712.167, "speaker": "恐山", "text": "上手いわ"}, {"t": 712.6, "speaker": "原宿", "text": "上手いね"}, {"t": 712.967, "speaker": "恐山", "text": "いや上手いって言うかね"}, {"t": 714.56, "speaker": "原宿", "text": "尺のあの残し方が"}, {"t": 717.767, "speaker": "恐山", "text": "いやだから 違うんですって"}, {"t": 720.9, "speaker": "原宿", "text": "笑いでなんかちょっと終わらせようみたいなこの感じが"}, {"t": 723.94, "speaker": "永田", "text": "待って ちょっと俺も聞いたけど"}, {"t": 725.7, "speaker": "永田", "text": "なんか入りすぎてなかった 声が"}, {"t": 728.94, "speaker": "恐山", "text": "めっちゃよく入ってましたね"}, {"t": 729.8, "speaker": "原宿", "text": "確かにはっきり入ってた"}, {"t": 731.38, "speaker": "永田", "text": "オモコロウォッチより全然音質良かった 切り忘れの音質の方が"}, {"t": 735.067, "speaker": "恐山", "text": "それはうちが倉庫で録ってるから"}, {"t": 736.92, "speaker": "原宿", "text": "めちゃめちゃ音質良く入ってるね"}, {"t": 740.32, "speaker": "原宿", "text": "あの環境でオモコロウォッチもね 録った方がいいかも"}, {"t": 744.4, "speaker": "永田", "text": "一回だからさ オフってことにして"}, {"t": 747.733, "speaker": "原宿", "text": "なるほど"}, {"t": 749.48, "speaker": "永田", "text": "今回オモコロウォッチ終わるけど"}, {"t": 751.5, "speaker": "原宿", "text": "終わって"}, {"t": 752.533, "speaker": "永田", "text": "オフっていう体でちょっと"}, {"t": 754.067, "speaker": "原宿", "text": "終わった後 OKですの後 ちょっと尺残そう"}, {"t": 758.6, "speaker": "永田", "text": "ちょっと尺残そう"}, {"t": 760.4, "speaker": "永田", "text": "それでやっぱりトヨタに学ぶ"}, {"t": 763.633, "speaker": "恐山", "text": "もっと学ぶとこありますって"}, {"t": 767.3, "speaker": "永田", "text": "まあまあ"}, {"t": 768.8, "speaker": "恐山", "text": "小手先ばかりを"}, {"t": 769.92, "speaker": "永田", "text": "それも大事なんでね"}, {"t": 772.2, "speaker": "永田", "text": "というわけなんで"}, {"t": 773.633, "speaker": "永田", "text": "今週もオモコロウォッチ ありがとうございました"}, {"t": 776.033, "speaker": "原宿", "text": "ありがとうございます"}, {"t": 776.533, "speaker": "恐山", "text": "ありがとうございました"}, {"t": 779.01, "speaker": "原宿", "text": "OKでーす"}, {"t": 780.6, "speaker": "永田", "text": "お前片しとけよ！！ お前！ 恐山！！"}, {"t": 782.667, "speaker": "恐山", "text": "すいません すいません"}, {"t": 783.9, "speaker": "永田", "text": "倉庫散らかしやがってよぉ！"}, {"t": 786.1, "speaker": "恐山", "text": "すいません 何度やっても"}, {"t": 787.633, "speaker": "永田", "text": "気持ちの悪い..."}, {"t": 787.8, "speaker": "恐山", "text": "申し訳ない"}, {"t": 789.033, "speaker": "原宿", "text": "ペットボトル置きっぱなしなんだよ いつもよ"}, {"t": 791.4, "speaker": "恐山", "text": "すいません"}, {"t": 792.367, "speaker": "恐山", "text": "言ってるんですけど いつも"}, {"t": 794.2, "speaker": "永田", "text": "もっと厳しく言っとけよ！ お前がよ"}, {"t": 796.3, "speaker": "恐山", "text": "すいません"}, {"t": 797.2, "speaker": "永田", "text": "ミノムシのペチャパイがよ"}, {"t": 800.733, "speaker": "原宿", "text": "どういう悪口？"}, {"t": 803.833, "speaker": "恐山", "text": "ミノムシのペチャパイですみません"}, {"t": 805.9, "speaker": "原宿", "text": "久々に聞いたわ"}, {"t": 808.0, "speaker": "原宿", "text": "昔の漫画にしか出てこない"}, {"t": 810.63, "speaker": "恐山", "text": "ペチャパイって久々に聞いた"}, {"t": 813.833, "speaker": "恐山", "text": "クレヨンしんちゃん以来"}], "ends": [{"t": 185.9, "speaker": "恐山"}, {"t": 230.733, "speaker": "永田"}, {"t": 230.733, "speaker": "原宿"}, {"t": 361.533, "speaker": "恐山"}, {"t": 778.967, "speaker": "恐山"}, {"t": 780.6, "speaker": "原宿"}], "settings": {"subtitle_sec": 5.0, "colors": {"恐山": "#7700b8"}}, "fps": 30, "source": "edits", "saved_at": "2026-12-21T18:00:28", "laughs": [{"start": 19.2, "end": 23.36, "duration": 4.16, "prob_max": 0.227, "lufs_max": -16.58, "rel_db": 5.87}, {"start": 32.8, "end": 35.04, "duration": 2.24, "prob_max": 0.251, "lufs_max": -21.34, "rel_db": 3.43}, {"start": 39.52, "end": 40.48, "duration": 0.96, "prob_max": 0.012, "lufs_max": -24.41, "rel_db": 1.41}, {"start": 41.44, "end": 44.64, "duration": 3.2, "prob_max": 0.259, "lufs_max": -14.51, "rel_db": 7.81}, {"start": 49.76, "end": 51.36, "duration": 1.6, "prob_max": 0.052, "lufs_max": -31.32, "rel_db": -4.96}, {"start": 58.72, "end": 60.88, "duration": 2.16, "prob_max": 0.137, "lufs_max": -14.03, "rel_db": 9.9}, {"start": 91.52, "end": 94.08, "duration": 2.56, "prob_max": 0.249, "lufs_max": -18.5, "rel_db": 6.45}, {"start": 126.32, "end": 128.24, "duration": 1.92, "prob_max": 0.083, "lufs_max": -24.01, "rel_db": 1.39}, {"start": 193.68, "end": 194.64, "duration": 0.96, "prob_max": 0.015, "lufs_max": -33.38, "rel_db": -9.41}, {"start": 198.8, "end": 201.04, "duration": 2.24, "prob_max": 0.161, "lufs_max": -20.37, "rel_db": 4.16}, {"start": 208.4, "end": 211.84, "duration": 3.44, "prob_max": 0.224, "lufs_max": -15.74, "rel_db": 8.6}, {"start": 215.04, "end": 216.96, "duration": 1.92, "prob_max": 0.115, "lufs_max": -28.35, "rel_db": -3.28}, {"start": 224.32, "end": 225.6, "duration": 1.28, "prob_max": 0.026, "lufs_max": -27.15, "rel_db": -1.1}, {"start": 226.56, "end": 227.2, "duration": 0.64, "prob_max": 0.015, "lufs_max": -32.44, "rel_db": -4.34}, {"start": 230.4, "end": 233.28, "duration": 2.88, "prob_max": 0.236, "lufs_max": -11.01, "rel_db": 10.83}, {"start": 234.24, "end": 238.4, "duration": 4.16, "prob_max": 0.237, "lufs_max": -19.05, "rel_db": 5.06}, {"start": 241.84, "end": 246.96, "duration": 5.12, "prob_max": 0.117, "lufs_max": -12.43, "rel_db": 11.74}, {"start": 251.76, "end": 253.68, "duration": 1.92, "prob_max": 0.136, "lufs_max": -16.55, "rel_db": 9.2}, {"start": 261.68, "end": 266.48, "duration": 4.8, "prob_max": 0.183, "lufs_max": -15.14, "rel_db": 7.69}, {"start": 271.52, "end": 275.36, "duration": 3.84, "prob_max": 0.283, "lufs_max": -13.52, "rel_db": 8.7}, {"start": 276.96, "end": 278.88, "duration": 1.92, "prob_max": 0.031, "lufs_max": -20.67, "rel_db": 4.65}, {"start": 280.16, "end": 281.12, "duration": 0.96, "prob_max": 0.015, "lufs_max": -22.7, "rel_db": 1.02}, {"start": 287.2, "end": 289.12, "duration": 1.92, "prob_max": 0.014, "lufs_max": -19.63, "rel_db": 6.19}, {"start": 293.6, "end": 302.8, "duration": 9.2, "prob_max": 0.295, "lufs_max": -11.86, "rel_db": 11.55}, {"start": 303.12, "end": 305.36, "duration": 2.24, "prob_max": 0.074, "lufs_max": -22.06, "rel_db": 4.7}, {"start": 315.6, "end": 316.88, "duration": 1.28, "prob_max": 0.019, "lufs_max": -20.52, "rel_db": 5.16}, {"start": 336.96, "end": 342.08, "duration": 5.12, "prob_max": 0.21, "lufs_max": -17.5, "rel_db": 6.61}, {"start": 349.76, "end": 358.4, "duration": 8.64, "prob_max": 0.317, "lufs_max": -15.79, "rel_db": 7.75}, {"start": 360.0, "end": 369.52, "duration": 9.52, "prob_max": 0.27, "lufs_max": -17.45, "rel_db": 5.54}, {"start": 370.8, "end": 372.4, "duration": 1.6, "prob_max": 0.018, "lufs_max": -21.74, "rel_db": 4.02}, {"start": 385.2, "end": 392.16, "duration": 6.96, "prob_max": 0.252, "lufs_max": -14.13, "rel_db": 7.4}, {"start": 393.44, "end": 394.72, "duration": 1.28, "prob_max": 0.014, "lufs_max": -32.23, "rel_db": -5.04}, {"start": 409.76, "end": 411.04, "duration": 1.28, "prob_max": 0.011, "lufs_max": -32.89, "rel_db": -6.32}, {"start": 413.92, "end": 418.08, "duration": 4.16, "prob_max": 0.127, "lufs_max": -21.33, "rel_db": 2.25}, {"start": 436.88, "end": 438.8, "duration": 1.92, "prob_max": 0.02, "lufs_max": -20.07, "rel_db": 5.41}, {"start": 442.64, "end": 447.12, "duration": 4.48, "prob_max": 0.235, "lufs_max": -11.13, "rel_db": 10.66}, {"start": 450.24, "end": 455.68, "duration": 5.44, "prob_max": 0.236, "lufs_max": -12.05, "rel_db": 10.52}, {"start": 456.0, "end": 457.6, "duration": 1.6, "prob_max": 0.034, "lufs_max": -20.16, "rel_db": 5.73}, {"start": 464.64, "end": 468.8, "duration": 4.16, "prob_max": 0.253, "lufs_max": -11.97, "rel_db": 11.04}, {"start": 469.44, "end": 472.96, "duration": 3.52, "prob_max": 0.084, "lufs_max": -18.19, "rel_db": 7.16}, {"start": 473.92, "end": 475.52, "duration": 1.6, "prob_max": 0.015, "lufs_max": -20.89, "rel_db": 5.15}, {"start": 481.52, "end": 483.76, "duration": 2.24, "prob_max": 0.152, "lufs_max": -16.14, "rel_db": 7.33}, {"start": 486.0, "end": 490.8, "duration": 4.8, "prob_max": 0.317, "lufs_max": -13.1, "rel_db": 11.0}, {"start": 504.56, "end": 506.8, "duration": 2.24, "prob_max": 0.28, "lufs_max": -18.34, "rel_db": 6.84}, {"start": 512.8, "end": 518.56, "duration": 5.76, "prob_max": 0.205, "lufs_max": -15.43, "rel_db": 6.94}, {"start": 525.6, "end": 527.2, "duration": 1.6, "prob_max": 0.014, "lufs_max": -24.24, "rel_db": 0.37}, {"start": 528.48, "end": 532.0, "duration": 3.52, "prob_max": 0.32, "lufs_max": -18.57, "rel_db": 5.34}, {"start": 545.36, "end": 555.28, "duration": 9.92, "prob_max": 0.242, "lufs_max": -19.35, "rel_db": 4.56}, {"start": 557.84, "end": 561.04, "duration": 3.2, "prob_max": 0.065, "lufs_max": -25.47, "rel_db": -0.1}, {"start": 561.68, "end": 564.56, "duration": 2.88, "prob_max": 0.199, "lufs_max": -18.39, "rel_db": 6.08}, {"start": 576.0, "end": 577.28, "duration": 1.28, "prob_max": 0.016, "lufs_max": -20.89, "rel_db": 4.81}, {"start": 618.16, "end": 619.12, "duration": 0.96, "prob_max": 0.019, "lufs_max": -28.34, "rel_db": -1.82}, {"start": 622.32, "end": 623.6, "duration": 1.28, "prob_max": 0.015, "lufs_max": -26.4, "rel_db": -0.7}, {"start": 625.52, "end": 627.76, "duration": 2.24, "prob_max": 0.132, "lufs_max": -20.15, "rel_db": 5.16}, {"start": 640.8, "end": 643.36, "duration": 2.56, "prob_max": 0.193, "lufs_max": -13.4, "rel_db": 8.64}, {"start": 644.64, "end": 648.16, "duration": 3.52, "prob_max": 0.264, "lufs_max": -18.42, "rel_db": 5.45}, {"start": 649.44, "end": 652.96, "duration": 3.52, "prob_max": 0.027, "lufs_max": -20.29, "rel_db": 2.94}, {"start": 655.52, "end": 658.72, "duration": 3.2, "prob_max": 0.31, "lufs_max": -15.17, "rel_db": 7.56}, {"start": 659.36, "end": 661.52, "duration": 2.16, "prob_max": 0.03, "lufs_max": -23.14, "rel_db": 2.58}, {"start": 662.48, "end": 668.24, "duration": 5.76, "prob_max": 0.282, "lufs_max": -13.5, "rel_db": 9.5}, {"start": 668.88, "end": 678.8, "duration": 9.92, "prob_max": 0.219, "lufs_max": -14.5, "rel_db": 7.23}, {"start": 684.88, "end": 687.44, "duration": 2.56, "prob_max": 0.237, "lufs_max": -20.46, "rel_db": 2.53}, {"start": 688.4, "end": 689.68, "duration": 1.28, "prob_max": 0.013, "lufs_max": -24.14, "rel_db": 2.14}, {"start": 691.84, "end": 694.72, "duration": 2.88, "prob_max": 0.27, "lufs_max": -15.26, "rel_db": 9.2}, {"start": 703.68, "end": 705.28, "duration": 1.6, "prob_max": 0.035, "lufs_max": -27.43, "rel_db": -1.53}, {"start": 715.52, "end": 720.24, "duration": 4.72, "prob_max": 0.281, "lufs_max": -12.23, "rel_db": 10.39}, {"start": 720.56, "end": 722.48, "duration": 1.92, "prob_max": 0.014, "lufs_max": -25.37, "rel_db": 1.75}, {"start": 726.0, "end": 730.8, "duration": 4.8, "prob_max": 0.214, "lufs_max": -19.98, "rel_db": 4.08}, {"start": 732.08, "end": 734.96, "duration": 2.88, "prob_max": 0.035, "lufs_max": -18.57, "rel_db": 4.83}, {"start": 735.6, "end": 740.4, "duration": 4.8, "prob_max": 0.193, "lufs_max": -19.33, "rel_db": 3.91}, {"start": 754.08, "end": 758.88, "duration": 4.8, "prob_max": 0.188, "lufs_max": -18.27, "rel_db": 5.23}, {"start": 761.76, "end": 767.52, "duration": 5.76, "prob_max": 0.29, "lufs_max": -14.63, "rel_db": 7.54}, {"start": 769.44, "end": 772.32, "duration": 2.88, "prob_max": 0.272, "lufs_max": -25.74, "rel_db": 0.29}, {"start": 781.2, "end": 782.16, "duration": 0.96, "prob_max": 0.027, "lufs_max": -12.49, "rel_db": 15.61}, {"start": 798.16, "end": 811.2, "duration": 13.04, "prob_max": 0.281, "lufs_max": -21.33, "rel_db": 1.78}, {"start": 811.84, "end": 814.4, "duration": 2.56, "prob_max": 0.09, "lufs_max": -26.02, "rel_db": -1.93}, {"start": 814.72, "end": 818.14, "duration": 3.42, "prob_max": 0.156, "lufs_max": -25.78, "rel_db": -3.7}], "laugh_on": 0.01, "laugh_prob": {"t0": 0.05, "dt": 0.1, "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.018, 0.018, 0.018, 0.085, 0.085, 0.085, 0.182, 0.182, 0.182, 0.227, 0.227, 0.227, 0.227, 0.216, 0.216, 0.216, 0.177, 0.177, 0.177, 0.177, 0.131, 0.131, 0.131, 0.061, 0.061, 0.061, 0.033, 0.033, 0.033, 0.017, 0.017, 0.017, 0.01, 0.01, 0.01, 0.01, 0.009, 0.009, 0.009, 0.005, 0.005, 0.005, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.011, 0.011, 0.011, 0.119, 0.119, 0.119, 0.204, 0.204, 0.204, 0.239, 0.239, 0.239, 0.251, 0.251, 0.251, 0.251, 0.198, 0.198, 0.198, 0.198, 0.069, 0.069, 0.069, 0.003, 0.003, 0.003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.007, 0.007, 0.007, 0.012, 0.012, 0.012, 0.012, 0.01, 0.01, 0.01, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.04, 0.04, 0.04, 0.244, 0.244, 0.244, 0.259, 0.259, 0.259, 0.259, 0.227, 0.227, 0.227, 0.227, 0.176, 0.176, 0.176, 0.111, 0.111, 0.111, 0.059, 0.059, 0.059, 0.046, 0.046, 0.046, 0.035, 0.035, 0.035, 0.035, 0.013, 0.013, 0.013, 0.005, 0.005, 0.005, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.009, 0.009, 0.009, 0.03, 0.03, 0.03, 0.03, 0.052, 0.052, 0.052, 0.052, 0.049, 0.049, 0.049, 0.014, 0.014, 0.014, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.014, 0.014, 0.014, 0.071, 0.071, 0.071, 0.137, 0.137, 0.137, 0.137, 0.129, 0.129, 0.129, 0.11, 0.11, 0.11, 0.039, 0.039, 0.039, 0.009, 0.009, 0.009, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.007, 0.007, 0.007, 0.007, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.003, 0.003, 0.069, 0.069, 0.069, 0.217, 0.217, 0.217, 0.249, 0.249, 0.249, 0.249, 0.22, 0.22, 0.22, 0.173, 0.173, 0.173, 0.173, 0.148, 0.148, 0.148, 0.065, 0.065, 0.065, 0.012, 0.012, 0.012, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.006, 0.006, 0.006, 0.006, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.006, 0.006, 0.006, 0.008, 0.008, 0.008, 0.008, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.007, 0.007, 0.007, 0.034, 0.034, 0.034, 0.083, 0.083, 0.083, 0.083, 0.079, 0.079, 0.079, 0.051, 0.051, 0.051, 0.051, 0.014, 0.014, 0.014, 0.003, 0.003, 0.003, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.005, 0.005, 0.005, 0.006, 0.006, 0.006, 0.006, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.005, 0.005, 0.005, 0.006, 0.006, 0.006, 0.006, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.008, 0.008, 0.008, 0.008, 0.006, 0.006, 0.006, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.004, 0.004, 0.004, 0.013, 0.013, 0.013, 0.013, 0.015, 0.015, 0.015, 0.015, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.007, 0.007, 0.007, 0.046, 0.046, 0.046, 0.103, 0.103, 0.103, 0.161, 0.161, 0.161, 0.161, 0.126, 0.126, 0.126, 0.067, 0.067, 0.067, 0.067, 0.006, 0.006, 0.006, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.011, 0.011, 0.011, 0.101, 0.101, 0.101, 0.164, 0.164, 0.164, 0.165, 0.165, 0.165, 0.19, 0.19, 0.19, 0.19, 0.207, 0.207, 0.224, 0.224, 0.224, 0.224, 0.195, 0.195, 0.195, 0.11, 0.11, 0.11, 0.028, 0.028, 0.028, 0.028, 0.011, 0.011, 0.011, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.005, 0.005, 0.005, 0.027, 0.027, 0.027, 0.073, 0.073, 0.073, 0.115, 0.115, 0.115, 0.115, 0.103, 0.103, 0.103, 0.103, 0.052, 0.052, 0.052, 0.018, 0.018, 0.018, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.012, 0.012, 0.012, 0.026, 0.026, 0.026, 0.026, 0.022, 0.022, 0.022, 0.007, 0.007, 0.007, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.015, 0.015, 0.015, 0.015, 0.01, 0.01, 0.01, 0.004, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.036, 0.036, 0.036, 0.123, 0.123, 0.123, 0.236, 0.236, 0.236, 0.236, 0.23, 0.23, 0.23, 0.216, 0.216, 0.216, 0.197, 0.197, 0.197, 0.197, 0.146, 0.146, 0.146, 0.077, 0.077, 0.077, 0.01, 0.01, 0.01, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.03, 0.03, 0.03, 0.17, 0.17, 0.17, 0.237, 0.237, 0.237, 0.237, 0.234, 0.234, 0.234, 0.234, 0.228, 0.228, 0.228, 0.217, 0.217, 0.217, 0.185, 0.185, 0.185, 0.157, 0.157, 0.157, 0.151, 0.151, 0.151, 0.151, 0.088, 0.088, 0.088, 0.022, 0.022, 0.022, 0.009, 0.009, 0.009, 0.007, 0.007, 0.007, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.007, 0.007, 0.007, 0.05, 0.05, 0.05, 0.116, 0.116, 0.116, 0.116, 0.117, 0.117, 0.117, 0.117, 0.087, 0.087, 0.087, 0.075, 0.075, 0.102, 0.102, 0.102, 0.115, 0.115, 0.115, 0.115, 0.101, 0.101, 0.101, 0.104, 0.104, 0.104, 0.104, 0.101, 0.101, 0.101, 0.093, 0.093, 0.093, 0.075, 0.075, 0.075, 0.065, 0.065, 0.065, 0.065, 0.032, 0.032, 0.032, 0.015, 0.015, 0.015, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.003, 0.003, 0.072, 0.072, 0.072, 0.132, 0.132, 0.132, 0.132, 0.136, 0.136, 0.136, 0.136, 0.121, 0.121, 0.121, 0.055, 0.055, 0.055, 0.01, 0.01, 0.01, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.011, 0.011, 0.011, 0.011, 0.052, 0.052, 0.052, 0.091, 0.091, 0.091, 0.095, 0.095, 0.095, 0.095, 0.066, 0.066, 0.066, 0.021, 0.021, 0.021, 0.009, 0.009, 0.009, 0.009, 0.007, 0.007, 0.029, 0.029, 0.029, 0.118, 0.118, 0.118, 0.181, 0.181, 0.181, 0.181, 0.183, 0.183, 0.183, 0.183, 0.134, 0.134, 0.134, 0.083, 0.083, 0.083, 0.021, 0.021, 0.021, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.017, 0.017, 0.017, 0.095, 0.095, 0.095, 0.202, 0.202, 0.202, 0.274, 0.274, 0.274, 0.274, 0.283, 0.283, 0.283, 0.283, 0.266, 0.266, 0.266, 0.192, 0.192, 0.192, 0.1, 0.1, 0.1, 0.057, 0.057, 0.057, 0.045, 0.045, 0.045, 0.045, 0.028, 0.028, 0.028, 0.018, 0.018, 0.018, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.01, 0.01, 0.01, 0.031, 0.031, 0.031, 0.031, 0.029, 0.029, 0.029, 0.029, 0.023, 0.023, 0.023, 0.011, 0.011, 0.011, 0.008, 0.008, 0.008, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.008, 0.008, 0.008, 0.015, 0.015, 0.015, 0.015, 0.012, 0.012, 0.012, 0.012, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.006, 0.006, 0.006, 0.009, 0.009, 0.009, 0.014, 0.014, 0.014, 0.014, 0.013, 0.013, 0.013, 0.011, 0.011, 0.011, 0.006, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.005, 0.005, 0.005, 0.009, 0.009, 0.009, 0.031, 0.031, 0.031, 0.089, 0.089, 0.089, 0.171, 0.171, 0.171, 0.171, 0.217, 0.217, 0.217, 0.221, 0.221, 0.221, 0.221, 0.213, 0.213, 0.213, 0.149, 0.149, 0.149, 0.057, 0.057, 0.057, 0.012, 0.012, 0.012, 0.012, 0.006, 0.006, 0.008, 0.008, 0.008, 0.02, 0.02, 0.02, 0.071, 0.071, 0.071, 0.071, 0.161, 0.161, 0.161, 0.198, 0.198, 0.198, 0.202, 0.202, 0.202, 0.207, 0.207, 0.207, 0.253, 0.253, 0.253, 0.253, 0.292, 0.292, 0.295, 0.295, 0.295, 0.295, 0.255, 0.255, 0.255, 0.242, 0.242, 0.242, 0.232, 0.232, 0.232, 0.232, 0.208, 0.208, 0.208, 0.172, 0.172, 0.172, 0.09, 0.09, 0.09, 0.019, 0.019, 0.019, 0.004, 0.004, 0.004, 0.008, 0.008, 0.008, 0.023, 0.023, 0.023, 0.058, 0.058, 0.058, 0.074, 0.074, 0.074, 0.074, 0.06, 0.06, 0.06, 0.06, 0.035, 0.035, 0.035, 0.011, 0.011, 0.011, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.008, 0.008, 0.008, 0.008, 0.01, 0.01, 0.01, 0.01, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.005, 0.005, 0.005, 0.005, 0.011, 0.011, 0.011, 0.019, 0.019, 0.019, 0.019, 0.012, 0.012, 0.012, 0.007, 0.007, 0.007, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.051, 0.051, 0.051, 0.135, 0.135, 0.135, 0.135, 0.182, 0.182, 0.182, 0.184, 0.184, 0.184, 0.184, 0.179, 0.179, 0.182, 0.182, 0.182, 0.193, 0.193, 0.193, 0.193, 0.181, 0.181, 0.181, 0.181, 0.113, 0.113, 0.113, 0.065, 0.065, 0.067, 0.067, 0.067, 0.139, 0.139, 0.139, 0.139, 0.186, 0.186, 0.186, 0.21, 0.21, 0.21, 0.21, 0.171, 0.171, 0.171, 0.1, 0.1, 0.1, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.019, 0.019, 0.019, 0.08, 0.08, 0.08, 0.08, 0.123, 0.123, 0.123, 0.155, 0.155, 0.155, 0.216, 0.216, 0.216, 0.269, 0.269, 0.269, 0.269, 0.256, 0.256, 0.256, 0.237, 0.237, 0.237, 0.237, 0.218, 0.218, 0.218, 0.2, 0.2, 0.207, 0.207, 0.207, 0.207, 0.205, 0.205, 0.205, 0.184, 0.184, 0.184, 0.184, 0.118, 0.118, 0.118, 0.05, 0.05, 0.05, 0.03, 0.03, 0.058, 0.058, 0.058, 0.058, 0.095, 0.095, 0.095, 0.17, 0.17, 0.17, 0.239, 0.239, 0.239, 0.272, 0.272, 0.272, 0.302, 0.302, 0.302, 0.302, 0.317, 0.317, 0.317, 0.317, 0.306, 0.306, 0.306, 0.26, 0.26, 0.26, 0.149, 0.149, 0.149, 0.023, 0.023, 0.023, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.014, 0.014, 0.144, 0.144, 0.144, 0.27, 0.27, 0.27, 0.27, 0.25, 0.25, 0.25, 0.224, 0.224, 0.224, 0.224, 0.206, 0.206, 0.206, 0.203, 0.203, 0.247, 0.247, 0.247, 0.26, 0.26, 0.26, 0.26, 0.252, 0.252, 0.252, 0.252, 0.22, 0.22, 0.22, 0.191, 0.191, 0.195, 0.195, 0.195, 0.197, 0.197, 0.197, 0.197, 0.189, 0.189, 0.189, 0.196, 0.196, 0.196, 0.203, 0.203, 0.203, 0.203, 0.163, 0.163, 0.163, 0.119, 0.119, 0.119, 0.065, 0.065, 0.065, 0.065, 0.043, 0.043, 0.043, 0.032, 0.032, 0.032, 0.021, 0.021, 0.021, 0.019, 0.019, 0.019, 0.028, 0.028, 0.028, 0.04, 0.04, 0.04, 0.042, 0.042, 0.042, 0.042, 0.041, 0.041, 0.041, 0.02, 0.02, 0.02, 0.006, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.004, 0.007, 0.007, 0.007, 0.018, 0.018, 0.018, 0.018, 0.012, 0.012, 0.012, 0.008, 0.008, 0.008, 0.005, 0.005, 0.005, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.008, 0.008, 0.008, 0.1, 0.1, 0.1, 0.247, 0.247, 0.247, 0.252, 0.252, 0.252, 0.252, 0.227, 0.227, 0.227, 0.237, 0.237, 0.237, 0.237, 0.225, 0.225, 0.225, 0.169, 0.169, 0.169, 0.094, 0.094, 0.094, 0.03, 0.03, 0.03, 0.012, 0.012, 0.012, 0.012, 0.008, 0.008, 0.023, 0.023, 0.023, 0.076, 0.076, 0.076, 0.15, 0.15, 0.15, 0.15, 0.177, 0.177, 0.186, 0.186, 0.186, 0.186, 0.165, 0.165, 0.165, 0.062, 0.062, 0.062, 0.018, 0.018, 0.018, 0.018, 0.01, 0.01, 0.01, 0.006, 0.006, 0.006, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.005, 0.005, 0.005, 0.01, 0.01, 0.01, 0.014, 0.014, 0.014, 0.014, 0.006, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.007, 0.007, 0.007, 0.01, 0.01, 0.01, 0.01, 0.011, 0.011, 0.011, 0.011, 0.006, 0.006, 0.006, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.025, 0.025, 0.025, 0.086, 0.086, 0.086, 0.127, 0.127, 0.127, 0.127, 0.085, 0.085, 0.085, 0.043, 0.043, 0.043, 0.043, 0.022, 0.022, 0.022, 0.01, 0.01, 0.01, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.012, 0.012, 0.012, 0.014, 0.014, 0.014, 0.014, 0.011, 0.011, 0.011, 0.009, 0.009, 0.009, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.007, 0.007, 0.007, 0.007, 0.006, 0.006, 0.006, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.007, 0.007, 0.007, 0.007, 0.011, 0.011, 0.011, 0.013, 0.013, 0.013, 0.019, 0.019, 0.019, 0.02, 0.02, 0.02, 0.02, 0.008, 0.008, 0.008, 0.002, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.04, 0.04, 0.04, 0.145, 0.145, 0.145, 0.235, 0.235, 0.235, 0.235, 0.228, 0.228, 0.228, 0.228, 0.191, 0.191, 0.225, 0.225, 0.225, 0.225, 0.224, 0.224, 0.224, 0.175, 0.175, 0.175, 0.108, 0.108, 0.108, 0.108, 0.054, 0.054, 0.054, 0.034, 0.034, 0.034, 0.03, 0.03, 0.03, 0.026, 0.026, 0.026, 0.013, 0.013, 0.013, 0.013, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.004, 0.009, 0.009, 0.009, 0.009, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.009, 0.009, 0.009, 0.092, 0.092, 0.092, 0.205, 0.205, 0.205, 0.205, 0.228, 0.228, 0.228, 0.236, 0.236, 0.236, 0.236, 0.222, 0.222, 0.222, 0.15, 0.15, 0.15, 0.042, 0.042, 0.042, 0.011, 0.011, 0.011, 0.011, 0.009, 0.009, 0.009, 0.006, 0.006, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.009, 0.009, 0.009, 0.011, 0.011, 0.011, 0.011, 0.008, 0.008, 0.008, 0.007, 0.007, 0.007, 0.004, 0.004, 0.004, 0.009, 0.009, 0.009, 0.023, 0.023, 0.023, 0.034, 0.034, 0.034, 0.034, 0.023, 0.023, 0.023, 0.009, 0.009, 0.009, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.007, 0.007, 0.007, 0.008, 0.008, 0.008, 0.008, 0.004, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.03, 0.03, 0.03, 0.203, 0.203, 0.203, 0.249, 0.249, 0.249, 0.249, 0.253, 0.253, 0.253, 0.253, 0.245, 0.245, 0.245, 0.213, 0.213, 0.213, 0.171, 0.171, 0.171, 0.099, 0.099, 0.099, 0.086, 0.086, 0.086, 0.124, 0.124, 0.124, 0.124, 0.122, 0.122, 0.122, 0.048, 0.048, 0.048, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.012, 0.012, 0.012, 0.035, 0.035, 0.035, 0.055, 0.055, 0.055, 0.055, 0.033, 0.033, 0.033, 0.033, 0.018, 0.018, 0.033, 0.033, 0.033, 0.056, 0.056, 0.056, 0.084, 0.084, 0.084, 0.084, 0.074, 0.074, 0.074, 0.074, 0.031, 0.031, 0.031, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.005, 0.005, 0.005, 0.011, 0.011, 0.011, 0.014, 0.014, 0.014, 0.015, 0.015, 0.015, 0.015, 0.01, 0.01, 0.01, 0.007, 0.007, 0.007, 0.007, 0.002, 0.002, 0.002, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.011, 0.011, 0.011, 0.08, 0.08, 0.08, 0.152, 0.152, 0.152, 0.152, 0.111, 0.111, 0.111, 0.078, 0.078, 0.078, 0.078, 0.047, 0.047, 0.047, 0.01, 0.01, 0.01, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.021, 0.021, 0.021, 0.105, 0.105, 0.105, 0.203, 0.203, 0.203, 0.235, 0.235, 0.235, 0.246, 0.246, 0.246, 0.246, 0.254, 0.254, 0.254, 0.265, 0.265, 0.265, 0.277, 0.277, 0.277, 0.311, 0.311, 0.311, 0.314, 0.314, 0.314, 0.314, 0.317, 0.317, 0.317, 0.317, 0.281, 0.281, 0.281, 0.164, 0.164, 0.164, 0.048, 0.048, 0.048, 0.008, 0.008, 0.008, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.007, 0.007, 0.007, 0.007, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.031, 0.031, 0.031, 0.221, 0.221, 0.221, 0.221, 0.28, 0.28, 0.28, 0.28, 0.25, 0.25, 0.25, 0.229, 0.229, 0.229, 0.184, 0.184, 0.184, 0.06, 0.06, 0.06, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.015, 0.015, 0.015, 0.051, 0.051, 0.051, 0.078, 0.078, 0.078, 0.093, 0.093, 0.093, 0.142, 0.142, 0.142, 0.142, 0.159, 0.159, 0.159, 0.198, 0.198, 0.198, 0.201, 0.201, 0.201, 0.205, 0.205, 0.205, 0.205, 0.184, 0.184, 0.184, 0.098, 0.098, 0.098, 0.098, 0.044, 0.044, 0.044, 0.034, 0.034, 0.043, 0.043, 0.043, 0.076, 0.076, 0.076, 0.076, 0.063, 0.063, 0.063, 0.063, 0.035, 0.035, 0.035, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.006, 0.006, 0.006, 0.006, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.006, 0.006, 0.006, 0.012, 0.012, 0.012, 0.014, 0.014, 0.014, 0.014, 0.01, 0.01, 0.01, 0.008, 0.008, 0.008, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.011, 0.011, 0.011, 0.011, 0.178, 0.178, 0.178, 0.32, 0.32, 0.32, 0.32, 0.313, 0.313, 0.313, 0.206, 0.206, 0.206, 0.141, 0.141, 0.141, 0.148, 0.148, 0.148, 0.157, 0.157, 0.157, 0.157, 0.14, 0.14, 0.14, 0.051, 0.051, 0.051, 0.009, 0.009, 0.009, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.025, 0.025, 0.025, 0.126, 0.126, 0.126, 0.126, 0.204, 0.204, 0.204, 0.234, 0.234, 0.234, 0.242, 0.242, 0.242, 0.242, 0.238, 0.238, 0.238, 0.191, 0.191, 0.191, 0.062, 0.062, 0.062, 0.062, 0.013, 0.013, 0.013, 0.011, 0.011, 0.012, 0.012, 0.012, 0.016, 0.016, 0.016, 0.016, 0.017, 0.017, 0.017, 0.033, 0.033, 0.033, 0.05, 0.05, 0.05, 0.06, 0.06, 0.06, 0.06, 0.036, 0.036, 0.036, 0.019, 0.019, 0.019, 0.019, 0.01, 0.01, 0.01, 0.008, 0.008, 0.008, 0.008, 0.008, 0.01, 0.01, 0.01, 0.01, 0.017, 0.017, 0.017, 0.022, 0.022, 0.022, 0.022, 0.02, 0.02, 0.02, 0.014, 0.014, 0.014, 0.012, 0.012, 0.012, 0.014, 0.014, 0.014, 0.018, 0.018, 0.018, 0.02, 0.02, 0.02, 0.02, 0.009, 0.009, 0.009, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.012, 0.012, 0.012, 0.029, 0.029, 0.029, 0.045, 0.045, 0.045, 0.045, 0.038, 0.038, 0.038, 0.038, 0.024, 0.024, 0.033, 0.033, 0.033, 0.048, 0.048, 0.048, 0.065, 0.065, 0.065, 0.065, 0.044, 0.044, 0.044, 0.044, 0.007, 0.007, 0.007, 0.002, 0.002, 0.003, 0.003, 0.003, 0.017, 0.017, 0.017, 0.017, 0.083, 0.083, 0.083, 0.184, 0.184, 0.184, 0.199, 0.199, 0.199, 0.199, 0.194, 0.194, 0.194, 0.169, 0.169, 0.169, 0.121, 0.121, 0.121, 0.121, 0.026, 0.026, 0.026, 0.005, 0.005, 0.005, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.011, 0.011, 0.011, 0.016, 0.016, 0.016, 0.016, 0.009, 0.009, 0.009, 0.006, 0.006, 0.006, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.006, 0.006, 0.006, 0.016, 0.016, 0.016, 0.016, 0.019, 0.019, 0.019, 0.019, 0.004, 0.004, 0.004, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.005, 0.005, 0.005, 0.01, 0.01, 0.01, 0.015, 0.015, 0.015, 0.015, 0.011, 0.011, 0.011, 0.005, 0.005, 0.005, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.013, 0.013, 0.013, 0.041, 0.041, 0.041, 0.082, 0.082, 0.082, 0.12, 0.12, 0.12, 0.12, 0.132, 0.132, 0.132, 0.132, 0.096, 0.096, 0.096, 0.019, 0.019, 0.019, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.007, 0.007, 0.007, 0.107, 0.107, 0.107, 0.193, 0.193, 0.193, 0.193, 0.193, 0.193, 0.193, 0.174, 0.174, 0.174, 0.098, 0.098, 0.098, 0.098, 0.036, 0.036, 0.036, 0.007, 0.007, 0.007, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.014, 0.014, 0.014, 0.114, 0.114, 0.114, 0.25, 0.25, 0.25, 0.25, 0.264, 0.264, 0.264, 0.264, 0.238, 0.238, 0.238, 0.199, 0.199, 0.199, 0.145, 0.145, 0.145, 0.037, 0.037, 0.037, 0.009, 0.009, 0.009, 0.009, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.011, 0.011, 0.011, 0.018, 0.018, 0.018, 0.027, 0.027, 0.027, 0.027, 0.024, 0.024, 0.024, 0.024, 0.018, 0.018, 0.018, 0.011, 0.011, 0.011, 0.011, 0.011, 0.018, 0.018, 0.018, 0.018, 0.027, 0.027, 0.027, 0.027, 0.024, 0.024, 0.024, 0.008, 0.008, 0.008, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.004, 0.004, 0.004, 0.103, 0.103, 0.103, 0.292, 0.292, 0.292, 0.31, 0.31, 0.31, 0.31, 0.297, 0.297, 0.297, 0.29, 0.29, 0.29, 0.29, 0.271, 0.271, 0.271, 0.246, 0.246, 0.246, 0.175, 0.175, 0.175, 0.075, 0.075, 0.075, 0.009, 0.009, 0.009, 0.009, 0.002, 0.002, 0.002, 0.002, 0.002, 0.006, 0.006, 0.006, 0.012, 0.012, 0.012, 0.012, 0.022, 0.022, 0.03, 0.03, 0.03, 0.03, 0.023, 0.023, 0.023, 0.013, 0.013, 0.013, 0.006, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.0, 0.0, 0.001, 0.001, 0.001, 0.033, 0.033, 0.033, 0.033, 0.159, 0.159, 0.159, 0.271, 0.271, 0.271, 0.282, 0.282, 0.282, 0.282, 0.256, 0.256, 0.256, 0.238, 0.238, 0.238, 0.246, 0.246, 0.246, 0.257, 0.257, 0.257, 0.257, 0.243, 0.243, 0.243, 0.206, 0.206, 0.206, 0.156, 0.156, 0.156, 0.087, 0.087, 0.087, 0.087, 0.033, 0.033, 0.033, 0.024, 0.024, 0.027, 0.027, 0.027, 0.028, 0.028, 0.028, 0.028, 0.025, 0.025, 0.025, 0.025, 0.013, 0.013, 0.013, 0.005, 0.005, 0.005, 0.003, 0.003, 0.023, 0.023, 0.023, 0.023, 0.081, 0.081, 0.081, 0.144, 0.144, 0.144, 0.144, 0.136, 0.136, 0.136, 0.13, 0.13, 0.154, 0.154, 0.154, 0.154, 0.172, 0.172, 0.172, 0.209, 0.209, 0.209, 0.219, 0.219, 0.219, 0.219, 0.204, 0.204, 0.204, 0.107, 0.107, 0.107, 0.034, 0.034, 0.034, 0.034, 0.006, 0.006, 0.009, 0.009, 0.009, 0.042, 0.042, 0.042, 0.091, 0.091, 0.091, 0.091, 0.153, 0.153, 0.153, 0.193, 0.193, 0.193, 0.193, 0.186, 0.186, 0.203, 0.203, 0.203, 0.203, 0.161, 0.161, 0.161, 0.141, 0.141, 0.141, 0.141, 0.097, 0.097, 0.097, 0.083, 0.083, 0.083, 0.083, 0.083, 0.083, 0.065, 0.065, 0.065, 0.043, 0.043, 0.043, 0.043, 0.02, 0.02, 0.02, 0.008, 0.008, 0.008, 0.006, 0.006, 0.007, 0.007, 0.007, 0.007, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.004, 0.004, 0.004, 0.094, 0.094, 0.094, 0.094, 0.223, 0.223, 0.223, 0.237, 0.237, 0.237, 0.237, 0.224, 0.224, 0.225, 0.225, 0.225, 0.23, 0.23, 0.23, 0.23, 0.178, 0.178, 0.178, 0.178, 0.067, 0.067, 0.067, 0.003, 0.003, 0.003, 0.002, 0.002, 0.005, 0.005, 0.005, 0.005, 0.01, 0.01, 0.01, 0.013, 0.013, 0.013, 0.013, 0.009, 0.009, 0.009, 0.006, 0.006, 0.006, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.003, 0.003, 0.07, 0.07, 0.07, 0.22, 0.22, 0.22, 0.27, 0.27, 0.27, 0.27, 0.213, 0.213, 0.213, 0.213, 0.195, 0.195, 0.195, 0.155, 0.155, 0.155, 0.117, 0.117, 0.117, 0.066, 0.066, 0.066, 0.014, 0.014, 0.014, 0.014, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.011, 0.011, 0.011, 0.011, 0.028, 0.028, 0.028, 0.035, 0.035, 0.035, 0.035, 0.021, 0.021, 0.021, 0.006, 0.006, 0.006, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.076, 0.076, 0.076, 0.239, 0.239, 0.239, 0.281, 0.281, 0.281, 0.281, 0.251, 0.251, 0.251, 0.212, 0.212, 0.212, 0.212, 0.196, 0.196, 0.207, 0.207, 0.207, 0.26, 0.26, 0.26, 0.276, 0.276, 0.276, 0.276, 0.271, 0.271, 0.271, 0.271, 0.241, 0.241, 0.241, 0.174, 0.174, 0.174, 0.162, 0.162, 0.162, 0.08, 0.08, 0.08, 0.028, 0.028, 0.028, 0.004, 0.004, 0.006, 0.006, 0.006, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.007, 0.007, 0.007, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.005, 0.005, 0.005, 0.038, 0.038, 0.038, 0.171, 0.171, 0.171, 0.214, 0.214, 0.214, 0.214, 0.214, 0.214, 0.214, 0.21, 0.21, 0.21, 0.21, 0.196, 0.196, 0.196, 0.172, 0.172, 0.172, 0.106, 0.106, 0.106, 0.032, 0.032, 0.032, 0.007, 0.007, 0.007, 0.013, 0.013, 0.013, 0.035, 0.035, 0.035, 0.035, 0.027, 0.027, 0.027, 0.012, 0.012, 0.012, 0.002, 0.002, 0.002, 0.002, 0.0, 0.0, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.022, 0.022, 0.022, 0.022, 0.03, 0.03, 0.03, 0.035, 0.035, 0.035, 0.035, 0.033, 0.033, 0.034, 0.034, 0.034, 0.034, 0.024, 0.024, 0.024, 0.02, 0.02, 0.02, 0.02, 0.013, 0.013, 0.013, 0.008, 0.008, 0.008, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.026, 0.026, 0.026, 0.115, 0.115, 0.115, 0.186, 0.186, 0.186, 0.193, 0.193, 0.193, 0.193, 0.157, 0.157, 0.157, 0.145, 0.145, 0.145, 0.145, 0.106, 0.106, 0.106, 0.077, 0.077, 0.077, 0.028, 0.028, 0.028, 0.02, 0.02, 0.02, 0.016, 0.016, 0.016, 0.024, 0.024, 0.024, 0.024, 0.024, 0.024, 0.025, 0.025, 0.025, 0.025, 0.01, 0.01, 0.01, 0.002, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.007, 0.007, 0.007, 0.008, 0.008, 0.008, 0.008, 0.004, 0.004, 0.004, 0.004, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.003, 0.003, 0.003, 0.006, 0.006, 0.006, 0.006, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.007, 0.007, 0.007, 0.007, 0.051, 0.051, 0.051, 0.121, 0.121, 0.121, 0.158, 0.158, 0.158, 0.188, 0.188, 0.188, 0.188, 0.145, 0.145, 0.145, 0.115, 0.115, 0.115, 0.115, 0.079, 0.079, 0.079, 0.063, 0.063, 0.063, 0.049, 0.049, 0.049, 0.021, 0.021, 0.021, 0.017, 0.017, 0.017, 0.02, 0.02, 0.02, 0.02, 0.012, 0.012, 0.012, 0.011, 0.011, 0.011, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.003, 0.003, 0.069, 0.069, 0.069, 0.237, 0.237, 0.237, 0.237, 0.29, 0.29, 0.29, 0.29, 0.274, 0.274, 0.274, 0.216, 0.216, 0.216, 0.185, 0.185, 0.198, 0.198, 0.198, 0.198, 0.24, 0.24, 0.24, 0.265, 0.265, 0.265, 0.265, 0.22, 0.22, 0.22, 0.206, 0.206, 0.206, 0.18, 0.18, 0.18, 0.174, 0.174, 0.174, 0.182, 0.182, 0.182, 0.192, 0.192, 0.192, 0.192, 0.188, 0.188, 0.188, 0.148, 0.148, 0.148, 0.051, 0.051, 0.051, 0.051, 0.002, 0.002, 0.002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.059, 0.059, 0.059, 0.214, 0.214, 0.214, 0.267, 0.267, 0.267, 0.267, 0.272, 0.272, 0.272, 0.272, 0.27, 0.27, 0.27, 0.217, 0.217, 0.217, 0.121, 0.121, 0.121, 0.053, 0.053, 0.053, 0.013, 0.013, 0.013, 0.013, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.016, 0.016, 0.016, 0.027, 0.027, 0.027, 0.027, 0.015, 0.015, 0.015, 0.005, 0.005, 0.005, 0.003, 0.003, 0.003, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.001, 0.001, 0.004, 0.004, 0.004, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.002, 0.002, 0.002, 0.004, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.008, 0.008, 0.008, 0.123, 0.123, 0.123, 0.123, 0.199, 0.199, 0.199, 0.2, 0.2, 0.2, 0.2, 0.153, 0.153, 0.153, 0.133, 0.133, 0.133, 0.118, 0.118, 0.118, 0.117, 0.117, 0.117, 0.203, 0.203, 0.203, 0.26, 0.26, 0.26, 0.26, 0.253, 0.253, 0.253, 0.225, 0.225, 0.225, 0.222, 0.222, 0.222, 0.224, 0.224, 0.224, 0.224, 0.203, 0.203, 0.204, 0.204, 0.204, 0.204, 0.204, 0.204, 0.204, 0.197, 0.197, 0.197, 0.197, 0.181, 0.181, 0.181, 0.096, 0.096, 0.127, 0.127, 0.127, 0.227, 0.227, 0.227, 0.227, 0.281, 0.281, 0.281, 0.281, 0.269, 0.269, 0.269, 0.215, 0.215, 0.215, 0.197, 0.197, 0.197, 0.177, 0.177, 0.177, 0.159, 0.159, 0.159, 0.159, 0.128, 0.128, 0.128, 0.105, 0.105, 0.121, 0.121, 0.121, 0.148, 0.148, 0.148, 0.148, 0.162, 0.162, 0.162, 0.229, 0.229, 0.229, 0.244, 0.244, 0.244, 0.244, 0.225, 0.225, 0.225, 0.167, 0.167, 0.167, 0.117, 0.117, 0.117, 0.077, 0.077, 0.077, 0.058, 0.058, 0.058, 0.023, 0.023, 0.023, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.007, 0.007, 0.007, 0.014, 0.014, 0.014, 0.045, 0.045, 0.045, 0.045, 0.075, 0.075, 0.075, 0.086, 0.086, 0.086, 0.09, 0.09, 0.09, 0.09, 0.063, 0.063, 0.063, 0.01, 0.01, 0.01, 0.003, 0.003, 0.003, 0.009, 0.009, 0.009, 0.094, 0.094, 0.094, 0.145, 0.145, 0.145, 0.156, 0.156, 0.156, 0.156, 0.096, 0.096, 0.096, 0.096, 0.039, 0.039, 0.039, 0.027, 0.027, 0.027, 0.019, 0.019, 0.019, 0.018, 0.018, 0.018, 0.012, 0.012, 0.012, 0.012, 0.012]}, "site": {"index": "index.html", "title": "オモウォ字幕（非公式）"}, "slug": "3"}</script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const D = JSON.parse($('#data').textContent);
+const EDIT = false, TOKEN = '', MEDIA = '';
+const dur = D.duration, REG = D.regulars, OTHER = 'その他';
+const FPS = D.fps || 30, FR = 1 / FPS, Q = t => Math.round(t * FPS) / FPS, EPS = FR / 2;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const fmt1 = t => { const s = Math.max(0, t); return fmt(s) + '.' + Math.floor((s * 10) % 10); };
+const fmt2 = t => { const s = Math.max(0, Math.round(t * 100) / 100), m = Math.floor(s / 60);
+  return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); };
+const num = (v, d = 1) => v == null ? '–' : Number(v).toFixed(d);
+const signed = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const parseTime = s => { s = String(s).trim(); if (!s) return NaN; const p = s.split(':').map(Number);
+  return p.some(isNaN) ? NaN : p.reduce((a, x) => a * 60 + x, 0); };
+document.querySelectorAll(EDIT ? '.view-only' : '.edit-only').forEach(el => el.remove());
+if (EDIT) document.body.classList.add('edit');
+
+/* ---------- データ ----------
+   発話は開始時刻だけを持つ印 (kind 'say')。字幕を消す印が kind 'end'。
+   字幕は「表示時間が過ぎる」「同じ人の次の印 (発話でも終了でも)」の早い方で消える (clear)。 */
+let E = [...D.cues.map(c => ({ kind: 'say', t: +c.t, speaker: c.speaker || OTHER, text: c.text || '' })),
+         ...D.ends.map(c => ({ kind: 'end', t: +c.t, speaker: c.speaker || OTHER, text: '' }))].map((e, i) => ({ id: i + 1, ...e }));
+let nextId = E.length + 1;
+let sel = new Set();
+let title = D.title, cast = [...(D.cast || [])];
+let settings = { subtitle_sec: +(D.settings?.subtitle_sec) || 5, colors: { ...(D.settings?.colors || {}) } };
+const DEF_HEX = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const isReg = s => REG.includes(s);
+const isGeneric = s => s === OTHER || s === '不明';
+let guests = [];
+function defaultColor(sp, hex) {
+  if (isGeneric(sp)) return hex ? '#9a9a9a' : 'var(--unknown)';
+  let k = REG.indexOf(sp);
+  if (k < 0) { const g = guests.indexOf(sp); k = g < 0 ? 99 : REG.length + g; }
+  return k < 8 ? (hex ? DEF_HEX[k] : `var(--series-${k + 1})`) : (hex ? '#9a9a9a' : 'var(--unknown)');
+}
+const colorOf = sp => settings.colors[sp] || defaultColor(sp, false);
+
+let lanes = [], laneSay = [], laneAll = [];
+const laneOf = e => { const i = REG.indexOf(e.speaker); return i >= 0 ? i : REG.length; };
+function reindex() {
+  E.sort((a, b) => a.t - b.t || (b.kind === 'end') - (a.kind === 'end'));
+  const open = new Map();
+  for (const e of E) {
+    const p = open.get(e.speaker);
+    if (p) { p.clear = Math.min(p.clear, e.t); open.delete(e.speaker); }
+    if (e.kind === 'say') { e.clear = Math.min(dur, e.t + settings.subtitle_sec); open.set(e.speaker, e); }
+  }
+  guests = [...new Set(E.map(e => e.speaker).filter(s => !isReg(s) && !isGeneric(s)))];
+  lanes = EDIT || E.some(e => !isReg(e.speaker)) ? [...REG, OTHER] : [...REG];
+  laneSay = lanes.map(() => []); laneAll = lanes.map(() => []);
+  for (const e of E) { const i = laneOf(e); laneAll[i]?.push(e); if (e.kind === 'say') laneSay[i]?.push(e); }
+}
+const byId = id => E.find(e => e.id === id);
+const selected = () => E.filter(e => sel.has(e.id));
+const says = () => E.filter(e => e.kind === 'say');
+function activeIn(arr, now) {   // その段で now に表示中の発話 (重なったら後に始まった方)
+  let lo = 0, hi = arr.length - 1, k = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m].t <= now + EPS) { k = m; lo = m + 1; } else hi = m - 1; }
+  for (let i = k; i >= 0 && i > k - 8; i--) if (arr[i].clear > now && arr[i].clear > arr[i].t) return arr[i];
+  return null;
+}
+
+/* 元に戻す / やり直す (操作ごとに全体のスナップショットを持つ) */
+const undoS = [], redoS = [];
+const snap = () => JSON.stringify({ E: E.map(({ clear, ...e }) => e), title, cast, settings });
+function pushUndo(s = snap()) { undoS.push(s); if (undoS.length > 300) undoS.shift(); redoS.length = 0; updateUndoButtons(); }
+function restore(s) { const o = JSON.parse(s); E = o.E; title = o.title; cast = o.cast; settings = o.settings;
+  for (const id of [...sel]) if (!byId(id)) sel.delete(id); renderHeader(); renderSettings(); changed(); }
+function undo() { if (undoS.length) { redoS.push(snap()); restore(undoS.pop()); } }
+function redo() { if (redoS.length) { undoS.push(snap()); restore(redoS.pop()); } }
+
+/* ---------- 見出し ---------- */
+function pubDate() {
+  // 公開日は日本時間の日付で出す (公開は毎回 0:00 なので時刻は出さない。upload_date は UTC の日付なので、時刻が取れなかったときだけ使う)
+  const d = D.upload_date;
+  return D.published ? new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long',
+      day: 'numeric' }).format(new Date(D.published * 1000)) + ' 公開'
+    : d ? `${d.slice(0, 4)}年${+d.slice(4, 6)}月${+d.slice(6, 8)}日` : null;
+}
+function renderHeader() {
+  const date = pubDate();
+  const len = Math.round(dur), h = Math.floor(len / 3600), m = Math.floor(len % 3600 / 60);
+  const length = '長さ ' + (h ? `${h}時間` : '') + `${m}分${len % 60}秒`;
+  $('#sub').innerHTML = [D.channel && esc(D.channel), date, length,
+    D.url && `<a href="${esc(D.url)}" target="_blank" rel="noopener">YouTube で開く</a>`].filter(Boolean).join(' · ');
+  if (EDIT) {
+    if (D.editor_index) { $('#back').hidden = false; $('#back').innerHTML = `<a href="${esc(D.editor_index)}">← 編集する回の一覧</a>`; }
+    if (!$('#title-in')) {
+      $('#title-box').innerHTML = `<input class="title-in" id="title-in" aria-label="タイトル">`;
+      $('#cast').innerHTML = `出演者：<input class="cast-in" id="cast-in" aria-label="出演者（、区切り）">`;
+      $('#title-in').addEventListener('change', e => { pushUndo(); title = e.target.value; changed(); });
+      $('#cast-in').addEventListener('change', e => { pushUndo(); cast = e.target.value.split(/[、,，]/).map(s => s.trim()).filter(Boolean); changed(); });
+    }
+    $('#title-in').value = title; $('#cast-in').value = cast.join('、');
+  } else {
+    if (D.preview) $('#preview-bar').hidden = false;
+    if (D.site) { $('#back').hidden = false; $('#back').innerHTML = `<a href="${esc(D.site.index)}">← ${esc(D.site.title)}（一覧）</a>`; }
+    $('#title-box').innerHTML = `<h1>${esc(title)}</h1>`;
+    $('#cast').textContent = cast.length ? '出演者：' + cast.join('、') : '';
+  }
+}
+
+/* ---------- 再生 (YouTube 埋め込み、なければ音声ファイル) ----------
+   止めている間は最後に移動した時刻を正とする (YouTube の getCurrentTime がずれてもコマ送りが進むように) */
+const media = { player: null, audio: null, ready: false, held: null,
+  raw() { if (this.audio) return this.audio.currentTime || 0;
+    return this.ready && this.player.getCurrentTime ? this.player.getCurrentTime() || 0 : null; },
+  time() { const r = this.raw();
+    if (r == null) return this.held ?? 0;   // プレイヤーの準備前
+    if (this.held != null) { if (!this.playing() && Math.abs(r - this.held) < 0.6) return this.held; this.held = null; }
+    return r; },
+  playing() { return this.audio ? !this.audio.paused : this.ready && this.player.getPlayerState?.() === 1; },
+  seek(t, play) { t = Math.max(0, Math.min(dur, t)); this.held = play ? null : t;
+    if (this.audio) { this.audio.currentTime = t; if (play) this.audio.play().catch(() => {}); }
+    else if (this.ready) { this.player.seekTo(t, true); if (play) this.player.playVideo(); }
+    tick(true); },
+  pause() { if (this.audio) this.audio.pause(); else if (this.ready && this.playing()) this.player.pauseVideo(); },
+  toggle() { this.held = null;
+    if (this.audio) this.audio.paused ? this.audio.play().catch(() => {}) : this.audio.pause();
+    else if (this.ready) this.playing() ? this.player.pauseVideo() : this.player.playVideo(); },
+};
+function setupMedia() {
+  const note = msg => { $('#media-note').hidden = false; $('#media-note').textContent = msg; };
+  const audioSrc = D.audio_url || (!D.youtube_id && MEDIA);
+  if (audioSrc) {   // 公式の音声 (広告なし)。無ければ YouTube の埋め込み
+    document.querySelector('.stage').classList.add('audio-stage');
+    $('#video').classList.add('audio-only');
+    $('#video').innerHTML = `<audio controls preload="metadata" src="${esc(audioSrc)}"></audio>`;
+    media.audio = $('#video audio');
+    media.audio.addEventListener('play', () => { media.held = null; });
+    media.audio.addEventListener('error', () => note('音声を読み込めませんでした。' + (D.audio_url ? `（${D.audio_url}）` : '')));
+  } else if (D.youtube_id) {
+    if (location.protocol === 'file:') note('このファイルを直接開くと YouTube の埋め込みが再生できないことがあります。Web サーバーに置くか、python -m radio_analyzer edit で開いてください。');
+    window.onYouTubeIframeAPIReady = () => {
+      media.player = new YT.Player('yt', { videoId: D.youtube_id, host: 'https://www.youtube-nocookie.com',
+        playerVars: { playsinline: 1, rel: 0, ...(location.origin.startsWith('http') ? { origin: location.origin } : {}) },
+        events: { onReady: () => { media.ready = true; },
+                  onStateChange: e => { if (e.data === 1) media.held = null; },
+                  onError: e => note(`YouTube の再生でエラーが起きました (コード ${e.data})。`) } });
+    };
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+  } else if (MEDIA) {
+    $('#video').classList.add('audio-only');
+    $('#video').innerHTML = `<audio controls preload="metadata" src="${esc(MEDIA)}"></audio>`;
+    media.audio = $('#video audio');
+    media.audio.addEventListener('play', () => { media.held = null; });
+  } else {
+    $('#video').hidden = true; note('この回は YouTube の動画ではないため、ここでは再生できません。');
+  }
+}
+function stepFrames(n) {
+  media.pause();
+  const t = Math.max(0, Math.min(dur, Q(media.time()) + n * FR));
+  media.seek(Q(t), false); keepVisible(t);
+}
+
+/* ---------- タイムライン ---------- */
+/* 公開版のタイムラインは 時刻・盛り上がり (笑い確率) のグラフ・再生位置 だけにして、回全体を表示する */
+const tl = $('#tl'), LW = 92, MR = 10, RULER = 24, LH = 30, PROB = EDIT ? 54 : 150;
+const view = { t0: 0, t1: EDIT ? Math.min(dur, 60) : dur };
+const following = () => EDIT ? $('#follow').checked : true;
+const LP = D.laugh_prob;
+const probTop = Math.min(1, Math.max(0.2, Math.ceil(Math.max(0, ...LP.v) * 10) / 10));
+const bodyW = () => tl.clientWidth - LW - MR;
+const pps = () => bodyW() / (view.t1 - view.t0);
+const X = t => LW + (t - view.t0) * pps();
+const tAt = clientX => view.t0 + (clientX - tl.getBoundingClientRect().left - LW) / pps();
+const laneTop = i => RULER + i * LH;
+const yProb = () => EDIT ? RULER + lanes.length * LH + 14 : RULER + 10;
+function laneAt(clientY) { const y = clientY - tl.getBoundingClientRect().top; const i = Math.floor((y - RULER) / LH);
+  return i >= 0 && i < lanes.length ? i : -1; }
+const ICON = { say: '<path d="M2 2l8 8M10 2l-8 8"/>', end: '<path d="M10 1v10M1.5 6H10"/>' };
+
+function ticks() {
+  const span = view.t1 - view.t0, steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+  const step = steps.find(s => span / s <= Math.max(3, bodyW() / 90)) || 3600;
+  const out = []; for (let t = Math.ceil(view.t0 / step) * step; t <= view.t1 + 1e-9; t += step) out.push(+t.toFixed(3));
+  return { out, step };
+}
+function sample(series, x0, x1, t0v, t1v) {
+  const { t0, dt, v } = series, px = Math.max(1, x1 - x0);
+  const i0 = Math.max(0, Math.floor((t0v - t0) / dt) - 1), i1 = Math.min(v.length - 1, Math.ceil((t1v - t0) / dt) + 1);
+  const per = (i1 - i0) / px, pts = [];
+  if (per <= 1.5) { for (let i = i0; i <= i1; i++) pts.push([t0 + i * dt, v[i] ?? 0]); return pts; }
+  for (let k = 0; k < px; k++) {
+    const a = i0 + Math.floor(k * per), b = Math.min(i1 + 1, i0 + Math.floor((k + 1) * per));
+    let m = 0; for (let i = a; i < b; i++) m = Math.max(m, v[i] ?? 0);
+    pts.push([t0 + (a + b) / 2 * dt, m]);
+  }
+  return pts;
+}
+
+function render() {
+  const W = tl.clientWidth, H = yProb() + PROB + 4, x1 = W - MR;
+  tl.style.height = H + 'px';
+  const { out: tk, step } = ticks();
+  let s = '';
+  for (const t of tk) {
+    const x = X(t);
+    s += `<line class="grid" x1="${x}" x2="${x}" y1="${RULER - 6}" y2="${H}"/>`;
+    s += `<text x="${x + 3}" y="${RULER - 9}">${step < 1 ? fmt1(t) : fmt(t)}</text>`;
+  }
+  s += `<line class="axis" x1="${LW}" x2="${x1}" y1="${RULER}" y2="${RULER}"/>`;
+  if (EDIT) lanes.forEach((_, i) => { s += `<line class="grid" x1="${LW}" x2="${x1}" y1="${laneTop(i + 1)}" y2="${laneTop(i + 1)}"/>`; });
+  // 校閲で見つかった発話の位置 (目盛りの上に小さな印)
+  if (EDIT && hitSet.size) for (const e of says()) {
+    if (!hitSet.has(e.id) || e.t < view.t0 || e.t > view.t1) continue;
+    s += `<rect x="${X(e.t) - 2}" y="${RULER - 7}" width="4" height="7" rx="1" fill="var(--find)"/>`;
+  }
+  // 笑い確率
+  const py = yProb(), Yp = v => py + PROB - Math.min(1, v / probTop) * PROB;
+  s += `<line class="axis" x1="${LW}" x2="${x1}" y1="${py + PROB}" y2="${py + PROB}"/>`;
+  if (EDIT) for (const v of [probTop / 2, probTop]) s += `<text x="${LW - 6}" y="${Yp(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  const pts = sample(LP, LW, x1, view.t0, view.t1).filter(p => p[0] >= view.t0 - 1 && p[0] <= view.t1 + 1);
+  if (pts.length) {
+    const line = pts.map(p => Math.max(LW, Math.min(x1, X(p[0]))).toFixed(1) + ',' + Yp(p[1]).toFixed(1)).join('L');
+    s += `<path d="M${Math.max(LW, X(pts[0][0])).toFixed(1)},${py + PROB}L${line}L${Math.min(x1, X(pts[pts.length - 1][0])).toFixed(1)},${py + PROB}Z" fill="var(--wash)"/>`;
+    s += `<path d="M${line}" fill="none" stroke="var(--ink-line)" stroke-width="1.5" stroke-linejoin="round"/>`;
+  }
+  const svg = $('#tl-svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = s;
+
+  // 段の名前
+  let lab = '';
+  if (EDIT) {
+    lab = lanes.map((n, i) => `<div class="lane-label" style="top:${laneTop(i)}px;height:${LH}px;width:${LW - 8}px">
+      <span class="who"><span class="dot" style="background:${colorOf(n)}"></span><span>${esc(n)}</span></span></div>`).join('');
+    lab += `<div class="lane-label note" style="top:${py - 2}px;height:20px;width:${LW - 8}px">笑い確率</div>`;
+  } else lab = `<div class="lane-label" style="top:${py}px;height:${PROB}px;width:${LW - 8}px">盛り上がり</div>`;
+  $('#tl-labels').innerHTML = lab;
+  if (!EDIT) { $('#tl-cues').innerHTML = ''; placePlayhead(media.time()); syncScroll(); return; }
+
+  // 字幕の表示区間と印
+  const box = $('#tl-cues');
+  box.style.left = LW + 'px'; box.style.width = bodyW() + 'px'; box.style.height = (RULER + lanes.length * LH) + 'px';
+  let c = '';
+  laneAll.forEach((arr, i) => {
+    for (const e of arr) {
+      const end = e.kind === 'say' ? e.clear : e.t;
+      if (end < view.t0 - 1 || e.t > view.t1 + 1) continue;
+      const left = X(e.t) - LW, cs = `--c:${colorOf(e.speaker)}`, on = sel.has(e.id) ? ' sel' : '';
+      if (e.kind === 'say' && e.clear > e.t) {
+        const w = (e.clear - e.t) * pps();
+        const label = (i === REG.length ? `<b>${esc(e.speaker)}</b>` : '') + (e.text ? markHits(e.text) : '（空）');
+        const hit = hitSet.has(e.id) ? (e.id === curHitId() ? ' hit cur' : ' hit') : '';
+        c += `<div class="span${on}${hit}${e.text ? '' : ' empty'}" data-id="${e.id}" style="left:${left.toFixed(1)}px;top:${laneTop(i) + 5}px;width:${w.toFixed(1)}px;height:${LH - 10}px;${cs}">${w > 18 ? `<span>${label}</span>` : ''}</div>`;
+      }
+      const tip = `${e.kind === 'say' ? '発話' : '字幕の終了'} ${esc(e.speaker)} ${fmt2(e.t)}${e.text ? '\n' + esc(e.text) : ''}`;
+      c += `<div class="mk ${e.kind}${on}" data-id="${e.id}" title="${tip}" style="left:${(left - 8).toFixed(1)}px;top:${laneTop(i) + (LH - 20) / 2}px;${cs}"><svg viewBox="0 0 12 12" aria-hidden="true">${ICON[e.kind]}</svg></div>`;
+    }
+  });
+  box.innerHTML = c;
+  placePlayhead(media.time());
+  syncScroll();
+}
+let raf = 0;
+const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+function setView(t0, span) {
+  span = Math.min(dur, Math.max(2, span)); t0 = Math.max(0, Math.min(dur - span, t0));
+  view.t0 = t0; view.t1 = t0 + span; schedule();
+}
+/* 拡大しているときだけタイムラインの下に横スクロールバーを出す */
+const hs = $('#hscroll');
+function syncScroll() {
+  if (!hs) return;
+  const span = view.t1 - view.t0, zoomed = span < dur - 1e-6;
+  hs.hidden = !zoomed;
+  if (!zoomed) return;
+  hs.style.marginLeft = LW + 'px'; hs.style.marginRight = MR + 'px';
+  hs.firstElementChild.style.width = (bodyW() * dur / span) + 'px';
+  const sl = view.t0 * pps();
+  if (Math.abs(hs.scrollLeft - sl) >= 1) hs.scrollLeft = sl;
+}
+hs?.addEventListener('scroll', () => {
+  const t0 = hs.scrollLeft / pps();
+  if (Math.abs(t0 - view.t0) * pps() >= 1) setView(t0, view.t1 - view.t0);
+});
+function keepVisible(t) { const span = view.t1 - view.t0; if (t < view.t0 || t > view.t1) setView(t - span * 0.3, span); }
+const zoom = (k, center) => { const span = view.t1 - view.t0, c = center ?? (view.t0 + view.t1) / 2, r = (c - view.t0) / span;
+  setView(c - r * span * k, span * k); };
+if (EDIT) { $('#b-zin').onclick = () => zoom(0.5); $('#b-zout').onclick = () => zoom(2); $('#b-zall').onclick = () => setView(0, dur); }
+tl.addEventListener('wheel', e => {
+  const zoomKey = e.ctrlKey || e.altKey || e.metaKey, horiz = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  if (!EDIT && !zoomKey && !horiz) return;   // 公開版: 縦のホイールはページのスクロールに使う
+  e.preventDefault();
+  if (zoomKey) zoom(Math.exp(e.deltaY * 0.002), tAt(e.clientX));
+  else { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; setView(view.t0 + d / pps(), view.t1 - view.t0); }
+}, { passive: false });
+new ResizeObserver(schedule).observe(tl);
+
+/* ---------- タイムラインの操作 ----------
+   印: クリックで選択・ドラッグで移動 / 再生位置の線・目盛り: ドラッグで再生位置 (1 f 単位) / それ以外: ドラッグで表示範囲を移動 */
+let drag = null;
+const SNAP_PX = 7;
+function snapCands() {
+  const c = [Q(media.time())];
+  for (const e of E) if (!sel.has(e.id) && e.t >= view.t0 && e.t <= view.t1) c.push(e.t);
+  return c;
+}
+function snapT(t, cands) { let best = null, bd = SNAP_PX / pps(); for (const c of cands) { const d = Math.abs(c - t); if (d < bd) { bd = d; best = c; } } return best; }
+
+tl.addEventListener('pointerdown', e => {
+  if (e.button !== 0 && e.button !== 1) return;
+  tl.focus({ preventScroll: true });
+  const r = tl.getBoundingClientRect(), y = e.clientY - r.top, x = e.clientX - r.left;
+  const mk = e.target.closest('.mk'), sp = e.target.closest('.span'), head = e.target.closest('#playhead .hit');
+  const base = { x0: e.clientX, y0: e.clientY, moved: false, t0: view.t0 };
+  if (e.button === 1) drag = { ...base, mode: 'pan' };
+  else if (mk) {
+    const ev = byId(+mk.dataset.id);
+    if (!EDIT) drag = { ...base, mode: 'pan', clickT: ev.t };
+    else {
+      if (e.shiftKey || e.ctrlKey || e.metaKey) { sel.has(ev.id) ? sel.delete(ev.id) : sel.add(ev.id); selChanged(); return; }
+      if (!sel.has(ev.id)) { sel = new Set([ev.id]); selChanged(); }
+      drag = { ...base, mode: 'move', id: ev.id, orig: new Map(selected().map(v => [v.id, { t: v.t, speaker: v.speaker }])) };
+    }
+  }
+  else if (head || y < RULER) { drag = { ...base, mode: 'head', moved: true }; media.seek(Q(tAt(e.clientX)), false); }
+  else if (x < LW) return;
+  else drag = { ...base, mode: 'pan', spanId: sp ? +sp.dataset.id : null };
+  tl.setPointerCapture(e.pointerId);
+});
+tl.addEventListener('pointermove', e => {
+  if (!drag) return hoverCursor(e);
+  if (!tl.hasPointerCapture(e.pointerId)) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (drag.mode === 'head') { media.seek(Q(Math.max(view.t0, Math.min(view.t1, tAt(e.clientX)))), false); return; }
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+  if (!drag.moved) { drag.moved = true; if (drag.mode === 'move') { pushUndo(); drag.cands = snapCands(); } else tl.classList.add('panning'); }
+  const dt = dx / pps();
+  if (drag.mode === 'pan') setView(drag.t0 - dt, view.t1 - view.t0);
+  else if (drag.mode === 'move') {
+    const o = drag.orig.get(drag.id), want = o.t + dt;
+    const s = e.altKey ? null : snapT(want, drag.cands);
+    let d = (s ?? Q(want)) - o.t;
+    let lo = -Infinity, hi = Infinity;
+    for (const v of drag.orig.values()) { lo = Math.max(lo, -v.t); hi = Math.min(hi, dur - v.t); }
+    d = Math.max(lo, Math.min(hi, d));
+    for (const [id, v] of drag.orig) byId(id).t = +(v.t + d).toFixed(6);
+    if (drag.orig.size === 1) {   // 1 つだけなら上下で話者 (段) を変えられる
+      const li = laneAt(e.clientY), u = byId(drag.id);
+      if (li >= 0) u.speaker = li < REG.length ? REG[li] : (isReg(o.speaker) ? OTHER : o.speaker);
+    }
+    reindex(); schedule(); updateBar(); updateLive(media.time(), true);
+  }
+});
+function endDrag() {
+  if (!drag) return;
+  const d = drag; drag = null; tl.classList.remove('panning');
+  if (d.moved) { if (d.mode === 'move') changed(); return; }
+  // ドラッグせずに離した = クリック
+  if (d.mode === 'move') { const ev = byId(d.id); if (ev) media.seek(ev.t, false); }
+  else if (d.clickT != null) media.seek(d.clickT, true);
+  else if (d.mode === 'pan') {
+    const t = Q(tAt(d.x0));
+    if (!EDIT) { media.seek(t, true); return; }
+    if (d.spanId) sel = new Set([d.spanId]); else sel.clear();
+    selChanged(); media.seek(t, false);
+  }
+}
+tl.addEventListener('pointerup', endDrag);
+tl.addEventListener('lostpointercapture', endDrag);
+function hoverCursor(e) {
+  const y = e.clientY - tl.getBoundingClientRect().top;
+  tl.style.cursor = e.target.closest?.('.mk, #playhead .hit') ? '' : y < RULER ? 'col-resize' : 'default';
+}
+tl.addEventListener('contextmenu', e => {
+  if (!EDIT) return;
+  e.preventDefault();
+  if (e.target.closest('.mk')) return;
+  const li = laneAt(e.clientY);
+  if (li >= 0 && e.clientX - tl.getBoundingClientRect().left > LW) addEnd(Q(tAt(e.clientX)), li);
+});
+tl.addEventListener('dblclick', e => {
+  if (!EDIT) return;
+  const mk = e.target.closest('.mk');
+  if (mk) { const ev = byId(+mk.dataset.id); if (ev?.kind === 'say') editCue(ev); return; }
+  const li = laneAt(e.clientY);
+  if (li >= 0 && e.clientX - tl.getBoundingClientRect().left > LW) addSay(Q(tAt(e.clientX)), li);
+});
+
+/* ---------- 編集操作 ---------- */
+const laneSpeaker = (li, t) => {
+  if (li < REG.length) return REG[li];
+  const prev = [...(laneSay[li] || [])].reverse().find(e => e.t <= t + EPS);
+  return prev ? prev.speaker : OTHER;
+};
+function addSay(t, li) {
+  pushUndo();
+  const e = { id: nextId++, kind: 'say', t: Math.max(0, Math.min(dur, t)), speaker: li < REG.length ? REG[li] : OTHER, text: '' };
+  E.push(e); sel = new Set([e.id]); changed();
+  media.seek(e.t, false); editCue(e);
+}
+function addEnd(t, li, speaker) {
+  pushUndo();
+  const e = { id: nextId++, kind: 'end', t: Math.max(0, Math.min(dur, t)), speaker: speaker || laneSpeaker(li, t), text: '' };
+  E.push(e); sel = new Set([e.id]); changed(); say('字幕の終了を追加しました');
+}
+function addSayAtPlayhead() { const u = selected()[0]; addSay(Q(media.time()), u ? laneOf(u) : 0); }
+function addEndAtPlayhead() {
+  const t = Q(media.time()), u = selected().find(e => e.kind === 'say');
+  if (u) return addEnd(t, laneOf(u), u.speaker);
+  const shown = lanes.map((_, i) => activeIn(laneSay[i], t)).filter(Boolean).sort((a, b) => b.t - a.t)[0];
+  if (!shown) { say('いま表示中の字幕がありません'); return; }
+  addEnd(t, laneOf(shown), shown.speaker);
+}
+function mergeSelected() {
+  const xs = selected().filter(e => e.kind === 'say').sort((a, b) => a.t - b.t);
+  if (xs.length < 2) { say('結合するには発話を 2 つ以上選択してください'); return; }
+  pushUndo();
+  xs[0].text = xs.map(x => x.text.trim()).filter(Boolean).join(' ');
+  const drop = new Set(xs.slice(1).map(x => x.id));
+  E = E.filter(e => !drop.has(e.id)); sel = new Set([xs[0].id]); changed(); say(`${xs.length} 件を結合しました`);
+}
+function deleteSelected() {
+  if (!sel.size) return;
+  pushUndo(); const n = sel.size; E = E.filter(e => !sel.has(e.id)); sel.clear(); changed(); say(`${n} 件を削除しました`);
+}
+function nudge(d) {
+  const xs = selected(); if (!xs.length) return;
+  const lo = Math.max(...xs.map(u => -u.t)), hi = Math.min(...xs.map(u => dur - u.t));
+  d = Math.max(lo, Math.min(hi, d)); pushUndo();
+  for (const u of xs) u.t = +(u.t + d).toFixed(6);
+  changed();
+}
+const say = msg => { $('#sr').textContent = msg; setStatus(msg); };
+
+/* ---------- 選択中の印 ---------- */
+function updateBar() {
+  if (!EDIT) return;
+  const xs = selected();
+  $('#bar').hidden = xs.length === 0;
+  $('#b-merge').disabled = xs.filter(e => e.kind === 'say').length < 2; $('#b-del').disabled = !xs.length;
+  if (!xs.length) return;
+  const one = xs.length === 1, u = xs[0];
+  for (const id of ['#p-spk', '#p-t', '#p-play']) $(id).disabled = !one;
+  $('#p-kind').textContent = one ? (u.kind === 'say' ? '発話' : '字幕の終了') : `${xs.length} 件を選択中`;
+  $('#p-info').textContent = one ? (u.kind === 'say' ? `字幕の表示 ${num(u.clear - u.t)} 秒` : '')
+    : '←→ で 1 f ずつ移動、Delete で削除、M で発話を結合できます';
+  const a = document.activeElement;
+  if (!one) { $('#p-spk').value = ''; $('#p-t').value = ''; return; }
+  if (a !== $('#p-spk')) $('#p-spk').value = u.speaker;
+  if (a !== $('#p-t')) $('#p-t').value = fmt2(u.t);
+}
+function setupBar() {
+  if (!EDIT) return;
+  const one = () => sel.size === 1 ? selected()[0] : null;
+  $('#p-spk').addEventListener('change', e => { const u = one(), v = e.target.value.trim();
+    if (u && v && v !== u.speaker) { pushUndo(); u.speaker = v; changed(); } else updateBar(); });
+  $('#p-t').addEventListener('change', e => { const u = one(), t = parseTime(e.target.value);
+    if (!u || isNaN(t)) { updateBar(); return; }
+    pushUndo(); u.t = Q(Math.max(0, Math.min(dur, t))); changed(); keepVisible(u.t); });
+  $('#p-play').onclick = () => { const u = one(); if (u) media.seek(u.t, true); };
+}
+function refreshSpeakerList() {
+  if (!EDIT) return;
+  const names = [...new Set([...REG, ...cast, ...E.map(e => e.speaker), OTHER, '不明'])];
+  $('#spk-list').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+}
+
+/* ---------- 設定 ---------- */
+let colorSnap = null;
+function renderSettings() {
+  if (!EDIT) return;
+  if (document.activeElement !== $('#s-sec')) $('#s-sec').value = settings.subtitle_sec;
+  const names = [...REG, ...guests, OTHER];
+  const key = names.join('|');
+  if ($('#s-colors').dataset.key !== key) {
+    $('#s-colors').dataset.key = key;
+    $('#s-colors').innerHTML = names.map(n => `<label><input type="color" data-sp="${esc(n)}"> ${esc(n)}</label>`).join('');
+  }
+  $('#s-colors').querySelectorAll('input').forEach(i => { i.value = settings.colors[i.dataset.sp] || defaultColor(i.dataset.sp, true); });
+}
+function setupSettings() {
+  if (!EDIT) return;
+  $('#s-sec').addEventListener('change', e => {
+    const v = Math.min(60, Math.max(0.5, parseFloat(e.target.value)));
+    if (isNaN(v) || v === settings.subtitle_sec) { renderSettings(); return; }
+    pushUndo(); settings.subtitle_sec = v; changed(); renderSettings();
+  });
+  $('#s-colors').addEventListener('input', e => {
+    const sp = e.target.dataset.sp; if (sp == null) return;
+    if (!colorSnap) colorSnap = snap();
+    settings.colors[sp] = e.target.value; recolor();
+  });
+  $('#s-colors').addEventListener('change', () => { if (colorSnap) { pushUndo(colorSnap); colorSnap = null; changed(); } });
+  $('#s-reset').onclick = () => { if (!Object.keys(settings.colors).length) return;
+    pushUndo(); settings.colors = {}; renderSettings(); changed(); };
+}
+function recolor() { schedule(); buildLive(true); listStale = true; refreshFolds(); }
+
+/* ---------- 保存 ---------- */
+let dirty = false, saveTimer = 0;
+const setStatus = msg => { const s = $('#status'); if (s) s.textContent = msg; };
+function markDirty() { if (!EDIT) return; dirty = true; setStatus('未保存の変更あり'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 2000); }
+const payload = () => JSON.stringify({ title, cast, settings,
+  cues: says().map(({ t, speaker, text }) => ({ t, speaker, text })),
+  ends: E.filter(e => e.kind === 'end').map(({ t, speaker }) => ({ t, speaker })) });
+async function post(path) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN }, body: payload() });
+  if (!r.ok) throw new Error(r.status + ' ' + (await r.text()));
+  return r.json();
+}
+async function save() {
+  clearTimeout(saveTimer);
+  try { const r = await post('api/save'); dirty = false; setStatus('保存しました ' + r.saved_at.slice(11, 16)); }
+  catch (err) { setStatus('保存できませんでした（編集サーバーが止まっていませんか）'); console.error(err); }
+}
+const SITE = D.publish_site;
+/* 公開の前に、公開用ページを編集サーバーでビルドして確認する (サイトに置くものと同じ HTML) */
+let previewed = null;   // 最後にプレビューしたときの内容
+async function preview() {
+  const win = window.open('about:blank', 'radio-preview');   // ポップアップを止められないよう、クリック直後に開く
+  await save();
+  if (dirty) { win?.close(); return; }   // 保存できなかった
+  previewed = snap();
+  if (win) win.location.href = `/preview/${encodeURIComponent(D.slug || D.episode)}.html`;
+  setStatus('プレビューを開きました（問題なければ「' + $('#b-publish').textContent + '」）');
+}
+async function publish() {
+  const stale = previewed !== snap() ? '\n\n※ 最新の内容をまだプレビューで確認していません。' : '';
+  if (SITE && !confirm(`この回を公開サイトに反映して GitHub に push します。\n${SITE.url || SITE.dir}${stale}\n\nよろしいですか？`)) return;
+  if (!SITE && stale && !confirm('最新の内容をまだプレビューで確認していません。書き出しますか？')) return;
+  clearTimeout(saveTimer);
+  setStatus(SITE ? 'サイトに反映しています…' : '書き出しています…');
+  $('#b-publish').disabled = true;
+  try {
+    const r = await post('api/publish'); dirty = false;
+    if (!SITE) { setStatus('書き出しました'); alert('公開用 HTML を書き出しました:\n' + r.path); }
+    else if (r.site_error) { setStatus('サイトに反映できませんでした'); alert('保存と書き出しはできましたが、サイトへの反映に失敗しました:\n\n' + r.site_error); }
+    else { setStatus(r.site === 'push しました' ? '公開しました（反映まで 1 分ほど）' : 'サイトは最新です（変更なし）');
+      say(r.site); }
+  } catch (err) { setStatus('書き出せませんでした'); console.error(err); }
+  finally { $('#b-publish').disabled = false; }
+}
+window.addEventListener('beforeunload', e => { if (EDIT && dirty) { e.preventDefault(); } });
+
+/* ---------- 変更の反映 ---------- */
+function changed() { reindex(); schedule(); updateBar(); refreshSpeakerList(); renderSettings(); buildLive();
+  updateLive(media.time(), true); listStale = laughStale = true; refreshFolds(); refreshFind(); markDirty(); updateUndoButtons(); }
+function selChanged() { schedule(); updateBar(); updateLive(media.time(), true); }
+function updateUndoButtons() { if (!EDIT) return; $('#b-undo').disabled = !undoS.length; $('#b-redo').disabled = !redoS.length; }
+
+/* ---------- 字幕 (段ごと。編集ページではここで直接テキストを編集する) ---------- */
+let liveRows = [], textSnap = null;
+function buildLive(force) {
+  const key = lanes.join('|');
+  if (!force && $('#live').dataset.key === key) return;
+  $('#live').dataset.key = key;
+  const field = i => EDIT
+    ? `<textarea class="live-text" data-lane="${i}" rows="1" spellcheck="false" placeholder="（字幕なし）入力すると再生位置に発話を追加" aria-label="${esc(lanes[i])}の字幕"></textarea>`
+    : `<p class="live-text" data-lane="${i}"></p>`;
+  $('#live').innerHTML = lanes.map((n, i) => `<div class="live-row"><span class="who"><span class="dot" style="background:${colorOf(n)}"></span><span class="nm">${esc(n)}</span></span>${field(i)}</div>`).join('');
+  liveRows = [...$('#live').querySelectorAll('.live-text')];
+  liveRows.forEach((el, i) => { el.dataset.cur = '\u0000'; if (EDIT) wireField(el, i); });
+  updateLive(media.time(), true);
+}
+function showInRow(el, ev) {
+  const i = +el.dataset.lane;
+  el.dataset.id = ev ? ev.id : '';
+  if (EDIT) el.value = ev ? ev.text : ''; else el.textContent = ev ? ev.text : '';
+  el.classList.toggle('sel', !!ev && sel.has(ev.id));
+  el.style.setProperty('--c', ev ? colorOf(ev.speaker) : 'transparent');
+  if (i === REG.length) {   // その他の段はゲストの名前を出す
+    const row = el.parentElement;
+    row.querySelector('.nm').textContent = ev ? ev.speaker : OTHER;
+    row.querySelector('.dot').style.background = colorOf(ev ? ev.speaker : OTHER);
+  }
+}
+function updateLive(t, force) {
+  liveRows.forEach((el, i) => {
+    if (EDIT && el === document.activeElement) return;   // 編集中の欄は動かさない
+    const ev = activeIn(laneSay[i] || [], t);
+    const key = ev ? `${ev.id}|${ev.speaker}|${sel.has(ev.id)}|${ev.text}` : '';
+    if (!force && el.dataset.cur === key) return;
+    el.dataset.cur = key; showInRow(el, ev);
+  });
+}
+function editCue(ev) {   // その発話を字幕欄で編集する
+  const el = liveRows[laneOf(ev)]; if (!el) return;
+  showInRow(el, ev); el.dataset.cur = '\u0000';
+  el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+}
+function commitText() {
+  if (textSnap && textSnap !== snap()) { pushUndo(textSnap); textSnap = null; changed(); }
+  textSnap = null;
+}
+function wireField(el, i) {
+  el.addEventListener('focus', () => { textSnap = snap(); const ev = byId(+el.dataset.id);
+    if (ev && !(sel.size === 1 && sel.has(ev.id))) { sel = new Set([ev.id]); schedule(); updateBar(); el.classList.add('sel'); } });
+  el.addEventListener('input', () => {
+    let ev = byId(+el.dataset.id);
+    if (!ev) {   // 何も表示していない欄に入力 → 再生位置に発話を作る
+      if (!el.value.trim()) return;
+      ev = { id: nextId++, kind: 'say', t: Q(media.time()), speaker: i < REG.length ? REG[i] : OTHER, text: '' };
+      E.push(ev); el.dataset.id = ev.id; sel = new Set([ev.id]); reindex(); updateBar();
+    }
+    ev.text = el.value.replace(/\n/g, ' '); markDirty(); listStale = laughStale = true;
+    if (findQ) refreshFind(); else schedule();
+  });
+  el.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;   // 日本語入力の変換中
+    if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); splitHere(el); }
+    else if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); el.blur(); }
+  });
+  el.addEventListener('blur', () => {
+    const ev = byId(+el.dataset.id);   // 文頭・文末の空白 (半角・全角) は編集を終えたら消す
+    if (ev && ev.text !== ev.text.trim()) { ev.text = ev.text.trim(); markDirty(); }
+    commitText(); el.dataset.cur = '\u0000'; updateLive(media.time());
+  });
+}
+/* Shift+Enter: カーソル位置で分割。前半はその発話に残し、後半を 2 秒後の新しい発話にする */
+function splitHere(el) {
+  const ev = byId(+el.dataset.id);
+  if (!ev) return;
+  commitText();
+  pushUndo();
+  const a = el.selectionStart, b = el.selectionEnd;
+  const before = el.value.slice(0, a).trimEnd(), after = el.value.slice(b).trimStart();
+  let nt = ev.t + 2;
+  const next = E.find(x => x.speaker === ev.speaker && x.id !== ev.id && x.t > ev.t + 1e-6);
+  if (next && next.t <= nt) nt = (ev.t + next.t) / 2;   // 同じ人の次の印より後ろにはしない
+  nt = Math.min(dur, Math.max(ev.t + FR, Q(nt)));
+  ev.text = before.trim();
+  const nw = { id: nextId++, kind: 'say', t: nt, speaker: ev.speaker, text: after.trim() };
+  E.push(nw); sel = new Set([nw.id]);
+  changed(); keepVisible(nt);
+  showInRow(el, nw); el.dataset.cur = '\u0000'; el.setSelectionRange(0, 0);
+  textSnap = snap();
+  say('分割しました');
+}
+
+/* ---------- 校閲 (検索・置換) ----------
+   「校閲」を開いている間だけ、検索した語を含む発話をタイムライン (黄色の枠・目盛りの印) と一覧で示す。
+   置換は発話のテキストを書き換えるので、タイムライン・字幕欄・全文にもそのまま反映される。 */
+let findQ = '', hits = [], hitK = -1, hitSet = new Set();   // hits: 見つかった箇所 {id, i: 文字位置, k: 発話の順番}
+const curHitId = () => hitK >= 0 && hits[hitK] ? hits[hitK].id : null;
+function markHits(text) {
+  if (!findQ || !text.includes(findQ)) return esc(text);
+  return text.split(findQ).map(esc).join(`<mark>${esc(findQ)}</mark>`);
+}
+function computeHits() {
+  const prev = hits[hitK];
+  hits = [];
+  if (findQ) says().forEach((u, k) => {
+    for (let i = u.text.indexOf(findQ); i >= 0; i = u.text.indexOf(findQ, i + findQ.length)) hits.push({ id: u.id, i, k });
+  });
+  hitSet = new Set(hits.map(h => h.id));
+  hitK = prev ? hits.findIndex(h => h.id === prev.id && h.i === prev.i) : -1;
+}
+function refreshFind() {
+  if (!EDIT) return;
+  findQ = $('#d-find').open ? $('#fd-q').value : '';
+  computeHits(); renderFind(); schedule();
+}
+let findListKey = '';
+function renderFind() {
+  const n = hits.length, m = hitSet.size;
+  $('#find-count').textContent = findQ ? (n ? `${n} 件` : '0 件') : '';
+  $('#fd-status').textContent = !findQ ? '' : !n ? '見つかりません'
+    : `${n} 件（${m} 発話）` + (hitK >= 0 ? ` のうち ${hitK + 1} 件目` : '');
+  for (const id of ['#fd-prev', '#fd-next', '#fd-rep', '#fd-all']) $(id).disabled = !n;
+  // 見つかった発話の一覧 (中身が変わったときだけ作り直す)
+  const box = $('#fd-box');
+  box.hidden = !n;
+  const ids = [...hitSet], key = findQ + '\u0000' + ids.map(id => id + ':' + byId(id).text).join('\u0001');
+  if (key !== findListKey) {
+    findListKey = key;
+    const first = new Map(); hits.forEach((h, k) => { if (!first.has(h.id)) first.set(h.id, k); });
+    const rows = ids.slice(0, 500).map(id => { const u = byId(id);
+      return `<tr data-id="${id}"><td><button class="time" data-hit="${first.get(id)}">${fmt(u.t)}</button></td><td>${who(u.speaker)}</td><td>${markHits(u.text)}</td></tr>`; });
+    $('#fd-list').innerHTML = `<thead><tr><th>時刻</th><th>話者</th><th>発話</th></tr></thead><tbody>${rows.join('')}</tbody>`
+      + (ids.length > 500 ? `<tfoot><tr><td colspan="3" class="note">ほか ${ids.length - 500} 発話</td></tr></tfoot>` : '');
+  }
+  $('#fd-list tr.cur')?.classList.remove('cur');
+  const cur = curHitId(), row = cur && $(`#fd-list tr[data-id="${cur}"]`);
+  if (row) { row.classList.add('cur'); row.scrollIntoView({ block: 'nearest' }); }
+}
+function gotoHit(k) {
+  if (!hits.length) return;
+  hitK = (k + hits.length) % hits.length;
+  const u = byId(hits[hitK].id), span = view.t1 - view.t0;
+  if (u.t < view.t0 || u.t > view.t1 - span * 0.1) setView(u.t - span * 0.2, span);
+  sel = new Set([u.id]); media.seek(u.t, false); selChanged(); renderFind();
+}
+function nextHit(dir) {
+  if (!hits.length) return;
+  if (hitK < 0) {   // まだ選んでいなければ、再生位置より後 (前) の最初の候補
+    const t = media.time(), s = says();
+    const k = dir > 0 ? hits.findIndex(h => s[h.k].t >= t - EPS) : hits.findLastIndex(h => s[h.k].t <= t + EPS);
+    return gotoHit(k >= 0 ? k : dir > 0 ? 0 : hits.length - 1);
+  }
+  gotoHit(hitK + dir);
+}
+function replaceOne() {
+  const h = hits[hitK];
+  if (!h) return nextHit(1);   // 先に候補を選ぶ
+  const u = byId(h.id), r = $('#fd-r').value;
+  if (!u || u.text.substr(h.i, findQ.length) !== findQ) return refreshFind();
+  pushUndo();
+  const raw = u.text.slice(0, h.i) + r + u.text.slice(h.i + findQ.length);
+  const lead = raw.length - raw.trimStart().length, pos = h.i + r.length - lead;
+  u.text = raw.trim();
+  hitK = -1; changed();   // changed → refreshFind で候補を数え直す
+  const k = hits.findIndex(x => x.k > h.k || (x.k === h.k && x.i >= pos));
+  if (hits.length) gotoHit(k >= 0 ? k : 0); else renderFind();
+  say('置換しました');
+}
+function replaceAll() {
+  if (!hits.length) return;
+  const r = $('#fd-r').value, ids = [...hitSet], n = hits.length;
+  pushUndo();
+  for (const id of ids) { const u = byId(id); u.text = u.text.split(findQ).join(r).trim(); }
+  hitK = -1; changed();
+  say(`${n} 件（${ids.length} 発話）を置換しました`);
+}
+function openFind() {
+  const d = $('#d-find');
+  if (!d.open) d.open = true;   // toggle で refreshFind
+  const q = $('#fd-q'), s = window.getSelection?.().toString().trim();
+  if (s && !s.includes('\n') && document.activeElement?.tagName !== 'TEXTAREA') q.value = s;
+  d.scrollIntoView({ block: 'nearest' });
+  q.focus(); q.select();
+  refreshFind();
+}
+function setupFind() {
+  if (!EDIT) return;
+  $('#d-find').addEventListener('toggle', refreshFind);
+  $('#fd-q').addEventListener('input', () => { hitK = -1; refreshFind(); });
+  $('#fd-q').addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') { e.preventDefault(); nextHit(e.shiftKey ? -1 : 1); }
+  });
+  $('#fd-r').addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') { e.preventDefault(); replaceOne(); }
+  });
+  $('#fd-prev').onclick = () => nextHit(-1); $('#fd-next').onclick = () => nextHit(1);
+  $('#fd-rep').onclick = replaceOne; $('#fd-all').onclick = replaceAll;
+  $('#fd-list').addEventListener('click', e => { const b = e.target.closest('button[data-hit]'); if (b) gotoHit(+b.dataset.hit); });
+  $('#b-find').onclick = openFind;
+  renderFind();
+}
+
+/* ---------- 再生位置 ---------- */
+function placePlayhead(t) {
+  const ph = $('#playhead');
+  ph.style.display = t >= view.t0 && t <= view.t1 ? 'block' : 'none';
+  ph.style.left = X(t) + 'px';
+}
+let lastT = -1;
+function tick(force) {
+  const t = media.time();
+  if (!force && Math.abs(t - lastT) < 0.005) return;
+  lastT = t;
+  $('#clock').textContent = `${fmt2(t)} / ${fmt(dur)}`;
+  const span = view.t1 - view.t0;
+  if (following() && media.playing() && !drag && (t < view.t0 || t > view.t1 - span * 0.05)) setView(t - span * 0.1, span);
+  placePlayhead(t); updateLive(t); highlightList(t);
+}
+setInterval(tick, 100);
+
+/* ---------- キーボード ---------- */
+document.addEventListener('keydown', e => {
+  const typing = e.target.closest?.('input, textarea, select, [contenteditable]');
+  const mod = e.ctrlKey || e.metaKey;
+  if (EDIT && mod && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+  if (EDIT && mod && !e.shiftKey && (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')) { e.preventDefault(); openFind(); return; }
+  if (typing) return;
+  if (EDIT && mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (EDIT && mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (mod || e.altKey) return;
+  const k = e.key;
+  if (k === ' ') { e.preventDefault(); media.toggle(); }
+  else if (k === ',' || k === '.') { e.preventDefault(); stepFrames(k === ',' ? -1 : 1); }
+  else if (!EDIT) { if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); media.seek(media.time() + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 2), media.playing()); } }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    e.preventDefault(); const n = (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1);
+    sel.size ? nudge(n * FR) : stepFrames(n);
+  }
+  else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSelected(); }
+  else if (k === 'n' || k === 'N') { e.preventDefault(); addSayAtPlayhead(); }
+  else if (k === 'e' || k === 'E') { e.preventDefault(); addEndAtPlayhead(); }
+  else if (k === 'm' || k === 'M') { e.preventDefault(); mergeSelected(); }
+  else if (k === 'Escape') { sel.clear(); selChanged(); }
+  else if (k === 'Enter') { const u = selected().find(x => x.kind === 'say'); if (u) { e.preventDefault(); editCue(u); } }
+});
+
+/* ---------- 表 ---------- */
+function makeTable(el, cols, rows, opts = {}) {
+  let key = opts.sortKey, dir = 1;
+  const draw = () => {
+    const rs = [...rows];
+    if (key) rs.sort((a, b) => { const x = a[key], y = b[key]; return (x == null) - (y == null) || (x < y ? -dir : x > y ? dir : 0); });
+    el.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.num ? 'num' : ''}" ${c.key === key ? `aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.sort === false ? c.label
+      : `<button data-k="${c.key}">${c.label}${c.key === key ? (dir > 0 ? ' ▲' : ' ▼') : ''}</button>`}</th>`).join('')}</tr></thead>
+      <tbody>${rs.map(r => `<tr ${opts.rowAttr ? opts.rowAttr(r) : ''}>${cols.map(c => `<td class="${c.num ? 'num' : ''}">${c.fmt ? c.fmt(r) : esc(r[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    el.querySelectorAll('th button').forEach(b => b.onclick = () => { if (key === b.dataset.k) dir = -dir; else { key = b.dataset.k; dir = 1; } draw(); });
+    el.querySelectorAll('button.time').forEach(b => b.onclick = () => jumpTo(+b.dataset.t, b.dataset.id ? +b.dataset.id : null));
+  };
+  draw();
+  return { set(r) { rows = r; draw(); } };
+}
+const who = n => `<span class="who"><span class="dot" style="background:${colorOf(n)}"></span><span>${esc(n)}</span></span>`;
+const timeBtn = (t, pre = 0, id = null) => `<button class="time" data-t="${Math.max(0, t - pre)}"${id ? ` data-id="${id}"` : ''}>${fmt(t)}</button>`;
+function jumpTo(t, id) {
+  const span = view.t1 - view.t0;
+  if (t < view.t0 || t > view.t1) setView(t - span * 0.2, span);
+  if (EDIT && id && byId(id)) { sel = new Set([id]); selChanged(); }
+  media.seek(t, true);
+}
+
+/* 全文 */
+let listStale = true, listTable = null, listRows = [];
+function renderList() {
+  listStale = false;
+  const sp = $('#f-spk').value, q = $('#f-q').value.trim(), all = says();
+  listRows = all.filter(u => (!sp || u.speaker === sp) && (!q || u.text.includes(q)));
+  $('#list-count').textContent = `${all.length} 件`;
+  const cols = [
+    { key: 't', label: '時刻', sort: false, fmt: r => timeBtn(r.t, 0, r.id) },
+    { key: 'speaker', label: '話者', sort: false, fmt: r => who(r.speaker) },
+    { key: 'text', label: '発話', sort: false },
+  ];
+  if (!listTable) listTable = makeTable($('#t-list'), cols, listRows, { rowAttr: r => `data-id="${r.id}"` });
+  else listTable.set(listRows);
+  const opts = [...new Set([...lanes.filter(n => n !== OTHER), ...all.map(u => u.speaker)])];
+  const cur = $('#f-spk').value;
+  $('#f-spk').innerHTML = '<option value="">すべての話者</option>' + opts.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  curRow = null;
+}
+$('#f-spk').onchange = renderList; $('#f-q').oninput = renderList;
+
+/* 全文のダウンロード (ページ内のデータから作る。絞り込みに関係なく全文) */
+function downloadFile(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+function scriptHead() {
+  const local = /^(127\.|localhost$)/.test(location.hostname) || location.protocol === 'file:';
+  return [title, [D.channel, pubDate()].filter(Boolean).join(' · '), cast.length ? '出演者：' + cast.join('、') : '',
+    D.site ? `${D.site.title} の文字起こしです。` : '', local ? '' : '出典：' + location.href.split('#')[0]].filter(Boolean);
+}
+const fileBase = () => String(D.slug || D.episode);
+$('#dl-txt').onclick = () => {
+  const lines = [...scriptHead(), '', ...says().map(u => `[${fmt(u.t)}] ${u.speaker}：${u.text}`)];
+  downloadFile(fileBase() + '.txt', lines.join('\r\n') + '\r\n', 'text/plain;charset=utf-8');
+};
+$('#dl-csv').onclick = () => {
+  const q = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const rows = [['時刻', '秒', '話者', '発話'], ...says().map(u => [fmt(u.t), u.t.toFixed(2), u.speaker, u.text])];
+  // 先頭の BOM で、Excel で開いても文字化けしない
+  downloadFile(fileBase() + '.csv', '﻿' + rows.map(r => r.map(v => q(String(v))).join(',')).join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+};
+
+/* 字幕欄の文字の大きさ・書体 (公開ページのみ。見る人ごとにブラウザに覚えておく) */
+function setupTextOpts() {
+  if (!$('.textopts')) return;
+  const o = { fs: 'm', ff: 'gothic' };
+  try { Object.assign(o, JSON.parse(localStorage.getItem('radio-text') || '{}')); } catch (e) { /* 読めなければ既定 */ }
+  const apply = () => {
+    const live = $('#live');
+    live.classList.remove('fs-s', 'fs-m', 'fs-l'); live.classList.add('fs-' + o.fs);
+    live.classList.toggle('mincho', o.ff === 'mincho');
+    document.querySelectorAll('.textopts button').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.fs ? b.dataset.fs === o.fs : b.dataset.ff === o.ff)));
+    try { localStorage.setItem('radio-text', JSON.stringify(o)); } catch (e) { /* 保存できなくても表示は変える */ }
+  };
+  $('.textopts').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fs) o.fs = b.dataset.fs; else o.ff = b.dataset.ff;
+    apply();
+  });
+  apply();
+}
+setupTextOpts();
+let curRow = null;
+function highlightList(t) {
+  if (!$('#d-list').open || !listRows.length) return;
+  let k = -1; for (let i = 0; i < listRows.length && listRows[i].t <= t + EPS; i++) k = i;
+  const id = k >= 0 ? listRows[k].id : null;
+  if (id === curRow) return;
+  curRow = id;
+  $('#t-list tr.current')?.classList.remove('current');
+  const row = id && $(`#t-list tr[data-id="${id}"]`);
+  if (!row) return;
+  row.classList.add('current');
+}
+
+/* 笑い (直前の発話は編集後の発話から求める) */
+let laughStale = true, laughTable = null;
+function renderLaughs() {
+  laughStale = false;
+  const all = says();
+  const rows = D.laughs.map((l, i) => {
+    let trig = null;
+    for (const u of all) { if (u.t > l.start + 0.3) break; trig = u; }
+    return { ...l, id: i + 1, trig_text: trig ? trig.text : '', trig_spk: trig ? trig.speaker : '' };
+  });
+  $('#laugh-count').textContent = `${rows.length} 回`;
+  const cols = [
+    { key: 'id', label: '#', num: true },
+    { key: 'start', label: '時刻', fmt: r => timeBtn(r.start, 3) },
+    { key: 'duration', label: '長さ 秒', num: true, fmt: r => num(r.duration) },
+    { key: 'prob_max', label: '最大確率', num: true, fmt: r => num(r.prob_max, 3) },
+    { key: 'lufs_max', label: '最大 LUFS', num: true, fmt: r => num(r.lufs_max) },
+    { key: 'rel_db', label: '発話比 dB', num: true, fmt: r => signed(r.rel_db) },
+    { key: 'trig_text', label: '直前の発話', sort: false, fmt: r => r.trig_text ? `<span class="note">${esc(r.trig_spk)}:</span> ${esc(r.trig_text.slice(-80))}` : '' },
+  ];
+  if (!laughTable) laughTable = makeTable($('#t-laughs'), cols, rows, { sortKey: 'id' }); else laughTable.set(rows);
+}
+function refreshFolds() {
+  if ($('#d-list').open && listStale) renderList();
+  if ($('#d-laughs')?.open && laughStale) renderLaughs();
+}
+$('#d-list').addEventListener('toggle', refreshFolds);
+if (EDIT) { $('#d-laughs').addEventListener('toggle', refreshFolds); $('#laugh-count').textContent = `${D.laughs.length} 回`; }
+
+/* ---------- 起動 ---------- */
+if (EDIT) {
+  $('#b-undo').onclick = undo; $('#b-redo').onclick = redo;
+  $('#b-add').onclick = addSayAtPlayhead; $('#b-end').onclick = addEndAtPlayhead;
+  $('#b-merge').onclick = mergeSelected; $('#b-del').onclick = deleteSelected;
+  $('#b-save').onclick = save; $('#b-publish').onclick = publish; $('#b-preview').onclick = preview;
+  if (SITE) { $('#b-publish').textContent = 'サイトに公開'; $('#b-publish').title = `保存して公開サイト (${SITE.url || SITE.dir}) に反映し、GitHub に push します`; }
+  setStatus(D.source === 'edits' ? `前回の保存 ${String(D.saved_at || '').replace('T', ' ').slice(0, 16)}` :
+    D.source === 'gold' ? '手直し済みの CSV (gold_utterances.csv) から読み込みました' : '自動解析の結果から読み込みました');
+}
+setupBar(); setupSettings(); setupFind();
+renderHeader();
+reindex(); $('#list-count').textContent = `${says().length} 件`;
+buildLive(); refreshSpeakerList(); renderSettings(); updateBar(); updateUndoButtons();
+setupMedia();
+render();
+tick(true);
+</script>
+</body>
+</html>
